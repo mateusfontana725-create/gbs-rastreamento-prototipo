@@ -9,10 +9,14 @@
 (function (raiz) {
   'use strict';
 
-  var NUMERO = '1.18.3';
-  var DATA = '2026-11-22';
+  var NUMERO = '1.19.0';
+  var DATA = '2026-11-28';
   // Mais recente primeiro. Textos curtos, para quem usa (não para quem programa).
   var NOVIDADES = [
+    { versao: '1.19.0', data: '2026-11-28', itens: [
+      'Operação esquecida aberta: se passar 7 dias sem nenhuma movimentação (ninguém mandando posição, mensagem, diário, setor, ponto, foto…), ela é encerrada sozinha. A data de encerramento é a da última movimentação, não a do dia em que encerrou. O painel avisa "Encerrada automaticamente" e dá para retomar normalmente. Precisa da migração 087 no Supabase.',
+      'Correção importante: a limpeza diária voltou a nunca apagar dados de operação. Ao encerrar uma operação esquecida há 30 dias, ela podia marcar os dados como apagados.',
+    ] },
     { versao: '1.18.3', data: '2026-11-22', itens: [
       'Detalhes da trilha ("Trilha de …") reorganizados: no topo os números principais em destaque (distância, duração, em movimento e parado) e uma barra com a proporção do tempo em movimento × parado; depois blocos separados de Ritmo e velocidade, Altitude (com o perfil) e Registro do GPS.',
     ] },

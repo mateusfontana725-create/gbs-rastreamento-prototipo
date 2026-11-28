@@ -2099,7 +2099,9 @@
     } else if (op.status !== 'ativa') {
       // no celular só a primeira frase aparece (.faixa-detalhe some): a faixa fica com uma linha
       $('faixa-encerrada-texto').innerHTML = '<span class="selo selo-neutro">Somente visualização</span> ' + C.esc((op.arquivada_em ? 'Arquivada' : 'Encerrada') + ' em ' + C.hora(op.encerrada_em) + '.') +
-        ' <span class="faixa-detalhe">' + C.esc(op.dados_apagados_em ? 'Os dados pessoais foram apagados (regra antiga de retenção); o cadastro, o diário e os relatórios continuam.' : 'Nada pode ser alterado. Os dados continuam guardados para consulta e análise.') + '</span>';
+        ' <span class="faixa-detalhe">' + C.esc(op.dados_apagados_em ? 'Os dados pessoais foram apagados (regra antiga de retenção); o cadastro, o diário e os relatórios continuam.'
+          : op.encerrada_auto_em && !op.arquivada_em ? 'Encerrada automaticamente em ' + C.hora(op.encerrada_auto_em) + ' por 7 dias sem movimentação; vale a data da última movimentação. Se ainda está em andamento, toque em Retomar.'
+          : 'Nada pode ser alterado. Os dados continuam guardados para consulta e análise.') + '</span>';
     }
     atualizarTitulo();
   }

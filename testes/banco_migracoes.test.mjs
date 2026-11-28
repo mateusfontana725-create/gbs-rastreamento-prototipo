@@ -3663,5 +3663,54 @@ console.log('Designação sem destino no mapa (migração 086)');
   chk(v86.grupo.disponibilidade === 'disponivel', 'volta a ficar disponível');
 }
 
-console.log('\nMigrações 007–086 (PostgreSQL real): ' + ok + ' OK, ' + falha + ' falha(s)');
+console.log('Encerramento automático por inatividade (migração 087)');
+{
+  const m87 = ler('supabase/migracoes/087_encerrar_inativas.sql').replace(/^notify .*$/m, '');
+  await db.exec(m87); await db.exec(m87);
+  chk(true, 'migração 087 executa duas vezes (idempotente)');
+  const setor87 = (op) => rpc(resp1, 'salvar_setor', { p_operacao: op, p_id: null, p_dados: JSON.stringify({ nome: 'S87', forma: 'circulo', centro_lat: -25.25, centro_lng: -48.81, raio_m: 300 }) });
+  const opA = await rpc(resp1, 'criar_operacao', { p_codigo: 'OP 087 esquecida', p_retencao_horas: 0 });
+  const opB = await rpc(resp1, 'criar_operacao', { p_codigo: 'OP 087 em uso', p_retencao_horas: 0 });
+  const opC = await rpc(resp1, 'criar_operacao', { p_codigo: 'OP 087 trinta dias', p_retencao_horas: 72 });
+  await setor87(opA.id); await setor87(opB.id); await setor87(opC.id);
+  const T = (await db.query(`select (now() - interval '9 days') t`)).rows[0].t;
+  // monta o passado sem os gatilhos (só para o caso de teste)
+  await db.exec(`set session_replication_role = replica`);
+  for (const [id, criada, mov] of [[opA.id, '20 days', '9 days'], [opB.id, '20 days', '3 days'], [opC.id, '40 days', '0 days']]) {
+    await db.query(`update public.operacoes set criada_em = now() - $2::interval, atualizado_em = now() - $2::interval where id = $1`, [id, criada]);
+    await db.query(`update public.diario set registrado_em = now() - $2::interval where operacao_id = $1`, [id, criada]);
+    await db.query(`update public.setores set atualizado_em = now() - $2::interval where operacao_id = $1`, [id, mov]);
+  }
+  await db.query(`update public.setores set atualizado_em = $2 where operacao_id = $1`, [opA.id, T]);
+  await db.exec(`set session_replication_role = origin`);
+  chk(String((await db.query(`select public.ultima_movimentacao_operacao($1) u`, [opA.id])).rows[0].u) === String(T), 'última movimentação = o setor mexido há 9 dias');
+  const pg87 = (await db.query(`select public.purgar_expiradas() r`)).rows[0].r;
+  chk(pg87.operacoes_inativas_encerradas >= 1 && pg87.operacoes_apagadas === 0, 'a limpeza diária encerra a inativa e não apaga nada', pg87);
+  const a = (await db.query(`select status, encerrada_em, encerrada_auto_em, dados_apagados_em, expira_em from public.operacoes where id = $1`, [opA.id])).rows[0];
+  chk(a.status === 'encerrada', 'operação sem movimentação há mais de 7 dias é encerrada', a.status);
+  chk(String(a.encerrada_em) === String(T), 'a data de encerramento é a da última movimentação, não a de hoje', a.encerrada_em);
+  chk(a.encerrada_auto_em && Date.now() - new Date(a.encerrada_auto_em).getTime() < 3600e3, 'encerrada_auto_em guarda quando a limpeza encerrou');
+  chk(a.dados_apagados_em === null && a.expira_em === null, 'nada marcado para apagar');
+  chk(Number((await db.query(`select count(*) n from public.setores where operacao_id = $1`, [opA.id])).rows[0].n) === 1, 'o setor da operação continua lá');
+  const dA = (await db.query(`select tipo, ocorrido_em, detalhe from public.diario where operacao_id = $1 and tipo in ('operacao_encerrada', 'operacao_encerrada_auto') order by tipo`, [opA.id])).rows;
+  chk(dA.length === 2 && dA.every((x) => String(x.ocorrido_em) === String(T)) && /Retomar/.test(dA[1].detalhe), 'o diário registra o encerramento automático na data da última movimentação', dA);
+  chk((await db.query(`select status from public.operacoes where id = $1`, [opB.id])).rows[0].status === 'ativa', 'operação com movimentação há 3 dias continua ativa');
+  const cand = (await db.query(`select public.servidor_arquivo_candidatas(7, 100) id`)).rows.map((x) => x.id);
+  chk(!cand.includes(opA.id), 'o arquivamento conta a partir do encerramento real: a encerrada hoje não é arquivada já', cand);
+  // salvaguarda dos 30 dias: encerra, mas não apaga mais nada (correção da 082)
+  const c = (await db.query(`select status, dados_apagados_em, expira_em from public.operacoes where id = $1`, [opC.id])).rows[0];
+  chk(c.status === 'encerrada' && c.dados_apagados_em === null && c.expira_em === null, 'salvaguarda dos 30 dias encerra sem marcar dados para apagar', c);
+  chk(Number((await db.query(`select count(*) n from public.setores where operacao_id = $1`, [opC.id])).rows[0].n) === 1, 'o setor da operação dos 30 dias continua lá');
+  await db.query(`select public.purgar_expiradas()`);
+  chk((await db.query(`select dados_apagados_em from public.operacoes where id = $1`, [opC.id])).rows[0].dados_apagados_em === null, 'nem na rodada seguinte os dados são apagados');
+  // retomar limpa a marca; a operação retomada não é encerrada de novo na hora
+  const rA = await rpc(resp1, 'reabrir_operacao', { p_operacao: opA.id, p_motivo: 'a busca continua' });
+  chk(rA.status === 'ativa' && rA.encerrada_auto_em === null, 'retomar limpa o encerramento automático', rA);
+  await db.query(`select public.purgar_expiradas()`);
+  chk((await db.query(`select status from public.operacoes where id = $1`, [opA.id])).rows[0].status === 'ativa', 'operação retomada agora não é encerrada pela limpeza');
+  chk(/permission denied/.test(await erroDe(como(resp1, `select public.encerrar_operacoes_inativas(7)`)) || ''), 'encerrar_operacoes_inativas só roda no servidor');
+  chk(/permission denied/.test(await erroDe(como(resp1, `select public.ultima_movimentacao_operacao($1)`, [opB.id])) || ''), 'ultima_movimentacao_operacao só roda no servidor');
+}
+
+console.log('\nMigrações 007–087 (PostgreSQL real): ' + ok + ' OK, ' + falha + ' falha(s)');
 process.exit(falha ? 1 : 0);

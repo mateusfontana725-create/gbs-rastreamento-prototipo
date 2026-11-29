@@ -408,6 +408,9 @@
     $('menu-3d').addEventListener('click', abrirRelevo3D);
     $('menu-regua').addEventListener('click', function () { fecharMenu(false); alternarRegua(); });
     $('menu-aparencia').addEventListener('click', function () { fecharMenu(false); if (window.Personalizar) window.Personalizar.iniciar(); });
+    $('menu-tutorial').addEventListener('click', function () { fecharMenu(false); if (window.Tutorial) window.Tutorial.iniciar(); });
+    $('menu-integ-drone').addEventListener('click', function () { fecharMenu(false); avisoEmBreve('Trilhas do drone', 'Em breve: a trilha que o drone registrou, trazida direto do site do fabricante, vai aparecer no mapa da operação e entrar nos relatórios, junto com as trilhas das equipes.'); });
+    $('menu-integ-caes').addEventListener('click', function () { fecharMenu(false); avisoEmBreve('Treinamento de cães (binômios)', 'Em breve: ligação com o aplicativo de treinamento de cães, para trazer os binômios (cão e condutor) e o histórico de treino para a operação.'); });
     $('menu-cenario').addEventListener('click', function () { fecharMenu(false); if (window.BuscaCenario) window.BuscaCenario.abrir(); });
     $('btn-regua').addEventListener('click', alternarRegua);
     $('btn-recolher-topo').addEventListener('click', function () { UI.aparencia.definirTopoOculto(true); });
@@ -596,7 +599,13 @@
     est.usuario = usuario;
     var resp;
     try {
-      resp = await C.consultar(C.cliente.from('responsaveis').select('nome,admin,ativo').eq('user_id', usuario.id).maybeSingle());
+      // perfil de funções (migração 088); sem a migração, lê como antes (perfil completo)
+      try {
+        resp = await C.consultar(C.cliente.from('responsaveis').select('nome,admin,ativo,perfil_funcoes,funcoes_ocultas').eq('user_id', usuario.id).maybeSingle());
+      } catch (e0) {
+        if (e0 && e0.rede) throw e0;
+        resp = await C.consultar(C.cliente.from('responsaveis').select('nome,admin,ativo').eq('user_id', usuario.id).maybeSingle());
+      }
     } catch (e) {
       mostrarTela('login');
       erroLogin(e.message);
@@ -608,6 +617,7 @@
       return;
     }
     est.responsavel = resp;
+    if (window.PerfilFuncoes) window.PerfilFuncoes.aplicar(resp);
     $('usuario-nome').textContent = resp.nome + ' · ' + (usuario.email || '') + (resp.admin ? ' · administrador' : '');
     $('btn-responsaveis').hidden = !resp.admin;
     C.sincronizarRelogio();
@@ -1783,6 +1793,8 @@
   function carregandoPainel(ligado, discreto) {
     var c = $('painel-carregando');
     if (!c) return;
+    // tutorial na primeira vez (neste aparelho), com o painel já carregado
+    if (!ligado && !est.publico && est.op && window.Tutorial) window.Tutorial.talvezMostrar();
     clearTimeout(est.timerCarregando);
     c.hidden = !ligado;
     c.classList.toggle('discreto', Boolean(ligado && discreto));
@@ -2598,6 +2610,16 @@
   }
 
   /* ---------- Menu de ferramentas ---------------------------------- */
+  // Funções anunciadas que ainda não existem (Integrações)
+  function avisoEmBreve(titulo, texto) {
+    var fechar = UI.abrirModal(UI.el('div', null, [
+      UI.el('h2', { id: 'modal-titulo', texto: titulo }),
+      UI.el('p', null, [UI.el('span', { classe: 'selo selo-neutro', texto: 'Em breve' })]),
+      UI.el('p', { texto: texto }),
+      UI.rodape([UI.el('button', { classe: 'btn btn-escuro', type: 'button', texto: 'Entendi', onclick: function () { fechar(); } })]),
+    ]));
+  }
+
   function alternarMenu() {
     if ($('menu-ferramentas').hidden) abrirMenu(); else fecharMenu(true);
   }
@@ -12080,6 +12102,7 @@
         funcoes.push({ texto: 'Redefinir senha', acao: function () { redefinirSenha(r); } });
         funcoes.push({ texto: r.admin ? 'Tirar administrador' : 'Tornar administrador', acao: function () { alterarAdmin(r); } });
       }
+      if (!r.admin) funcoes.push({ texto: 'Funções visíveis', acao: function () { editarFuncoesVisiveis(r); } });
       funcoes.push({ texto: 'Renomear', acao: function () { renomearResponsavel(r); } });
       // Desativar e excluir ficam juntos, no fim do menu
       if (!r.eu) {
@@ -12094,6 +12117,8 @@
             r.admin ? UI.el('span', { classe: 'selo selo-responsavel', texto: 'Administrador' }) : null,
             r.ativo ? null : UI.el('span', { classe: 'selo selo-perigo', texto: 'Desativado' }),
             r.eu ? UI.el('span', { classe: 'selo selo-neutro', texto: 'Você' }) : null,
+            !r.admin && r.perfil_funcoes && r.perfil_funcoes !== 'completo' && window.PerfilFuncoes
+              ? UI.el('span', { classe: 'selo selo-neutro', title: 'Funções visíveis no painel', texto: 'Vê: ' + window.PerfilFuncoes.nomePerfil(r) }) : null,
           ]),
           UI.el('span', { texto: (r.email || '') + ' · último acesso: ' + (r.ultimo_acesso ? C.hora(r.ultimo_acesso, false) : 'nunca entrou') }),
         ]),
@@ -12102,6 +12127,16 @@
       li.addEventListener('click', function (ev) { if (!ev.target.closest('button')) abrirDetalheResponsavel(r); });
       li.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' && ev.target === li) abrirDetalheResponsavel(r); });
       ul.appendChild(li);
+    });
+  }
+
+  // Perfil de funções (migração 088): o administrador escolhe o que a pessoa vê no painel
+  function editarFuncoesVisiveis(r) {
+    if (!window.PerfilFuncoes) return;
+    if (r.perfil_funcoes === undefined) { UI.aviso('Para escolher as funções visíveis, rode a migração 088 no Supabase.', 'erro', 8000); return; }
+    window.PerfilFuncoes.abrirEditor(r, async function (perfil, ocultas) {
+      renderizarResponsaveis(await C.rpc('admin_definir_funcoes', { p_user: r.user_id, p_perfil: perfil, p_ocultas: ocultas }));
+      UI.aviso('Funções visíveis de ' + r.nome + ' salvas. Valem na próxima vez que a pessoa abrir o painel.', 'ok', 6000);
     });
   }
 
@@ -12125,12 +12160,14 @@
       acoes.push(acao(r.admin ? 'Tirar administrador' : 'Tornar administrador', function () { alterarAdmin(r); }));
       acoes.push(acao(r.ativo ? 'Desativar acesso' : 'Reativar acesso', function () { alterarAtivo(r); }, r.ativo ? 'btn-perigo' : 'btn-ok'));
     }
+    if (!r.admin) acoes.push(acao('Funções visíveis', function () { editarFuncoesVisiveis(r); }));
     acoes.push(acao('Renomear', function () { renomearResponsavel(r); }));
     if (!r.eu) acoes.push(acao('Excluir responsável', function () { excluirResponsavel(r); }, 'btn-perigo'));
     fechar = UI.abrirModal(UI.el('div', { classe: 'detalhe-resp' }, [
       UI.el('h2', { id: 'modal-titulo', texto: r.nome }),
       UI.el('p', { classe: 'muted', texto: r.email || '' }),
       UI.el('p', { classe: 'ajuda', texto: (r.admin ? 'Administrador' : 'Responsável') + (r.ativo ? '' : ' · acesso desativado') +
+        (window.PerfilFuncoes ? ' · funções: ' + window.PerfilFuncoes.nomePerfil(r) : '') +
         ' · último acesso: ' + (r.ultimo_acesso ? C.hora(r.ultimo_acesso, false) : 'nunca entrou') }),
       UI.el('div', { classe: 'modal-acoes' }, acoes.concat([UI.el('button', { classe: 'btn', type: 'button', texto: 'Fechar', onclick: function () { fechar(); } })])),
     ]));

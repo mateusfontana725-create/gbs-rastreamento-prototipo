@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#06080a">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="gbs-versao" content="1.19.0">
+  <meta name="gbs-versao" content="1.20.0">
   <title>Rastreamento GBS — Comando</title>
   <link rel="icon" type="image/png" sizes="256x256" href="img/brasao-cbmpr.png">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
@@ -326,6 +326,13 @@
                 <button class="menu-item" type="button" id="menu-exportar"><span class="ico-item" aria-hidden="true">⤓</span><span>Exportar</span></button>
                 </div>
               </section>
+              <section class="menu-secao" data-secao="integracoes">
+                <button class="menu-secao-titulo" type="button" aria-expanded="true">Integrações (em breve)</button>
+                <div class="menu-secao-itens">
+                <button class="menu-item menu-em-breve" type="button" id="menu-integ-drone" title="Em breve: a trilha registrada pelo drone, trazida do site do fabricante, vai para o mapa da operação"><span class="ico-item" aria-hidden="true">🛩</span><span>Trilhas do drone</span><small class="menu-estado selo-em-breve">em breve</small></button>
+                <button class="menu-item menu-em-breve" type="button" id="menu-integ-caes" title="Em breve: ligação com o aplicativo de treinamento de cães (binômios)"><span class="ico-item" aria-hidden="true">🐕‍🦺</span><span>Treinamento de cães (binômios)</span><small class="menu-estado selo-em-breve">em breve</small></button>
+                </div>
+              </section>
               <section class="menu-secao" data-secao="comando">
                 <button class="menu-secao-titulo" type="button" aria-expanded="true">Comando e registros</button>
                 <div class="menu-secao-itens">
@@ -339,6 +346,7 @@
               <section class="menu-secao" data-secao="ajustes">
                 <button class="menu-secao-titulo" type="button" aria-expanded="true">Ajustes</button>
                 <div class="menu-secao-itens">
+                <button class="menu-item" type="button" id="menu-tutorial" title="Mostra, passo a passo, as principais funções do painel"><span class="ico-item" aria-hidden="true">?</span><span>Tutorial do painel</span></button>
                 <button class="menu-item" type="button" id="menu-aparencia"><span class="ico-item" aria-hidden="true">✎</span><span>Personalizar tela</span></button>
                 <button class="menu-item" type="button" id="menu-diag-gps"><span class="ico-item" aria-hidden="true">⌁</span><span>Diagnóstico do GPS</span></button>
                 <label class="menu-item menu-select" for="opt-coord"><span class="ico-item" aria-hidden="true">#</span><span>Formato das coordenadas</span>
@@ -843,6 +851,8 @@
   <script src="js/binomio.js"></script>
   <script src="js/observacoes-campo.js"></script>
   <script src="js/personalizar.js"></script>
+  <script src="js/perfil-funcoes.js"></script>
+  <script src="js/tutorial.js"></script>
   <script src="js/meteo-core.js"></script>
   <script src="js/meteo-mapa.js"></script>
   <script src="js/meteo.js"></script>

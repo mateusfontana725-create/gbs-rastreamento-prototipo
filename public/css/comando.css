@@ -3551,3 +3551,39 @@ body.sci-mapa #tela-painel #btn-voltar, body.sci-mapa #tela-painel .titulo-op, b
   .te-barra-legenda .muted { margin-left: 0; }
 }
 .te .perfil-svg { display: block; width: 100%; max-height: 230px; margin: 0 auto; }
+
+/* ---------- Tutorial guiado (js/tutorial.js) ---------- */
+.tutorial { position: fixed; inset: 0; z-index: 20000; }
+.tutorial-foco { position: fixed; border-radius: 10px; box-shadow: 0 0 0 9999px rgba(4, 7, 12, 0.74); outline: 2px solid #ffb020; outline-offset: 0;
+  transition: left .28s ease, top .28s ease, width .28s ease, height .28s ease; pointer-events: none; }
+.tutorial-foco.sem-alvo { outline: none; }
+.tutorial-cartao { position: fixed; background: var(--superficie, #151b23); color: var(--texto, #e8edf3); border: 1px solid rgba(255, 176, 32, .55);
+  border-radius: 12px; padding: 16px 18px 12px; box-shadow: 0 12px 40px rgba(0, 0, 0, .55); transition: left .28s ease, top .28s ease; }
+.tutorial-contador { font-size: 12px; letter-spacing: .04em; color: #ffb020; font-weight: 600; text-transform: uppercase; }
+.tutorial-titulo { margin: 4px 0 6px; font-size: 18px; }
+.tutorial-texto { margin: 0 0 14px; line-height: 1.45; font-size: 14.5px; }
+.tutorial-acoes { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.tutorial-nav { display: flex; gap: 8px; }
+.tutorial-pular { background: transparent; border-color: transparent; opacity: .8; }
+.tutorial-pontos { display: flex; justify-content: center; gap: 5px; margin-top: 12px; flex-wrap: wrap; }
+.tutorial-pontos span { width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 255, 255, .25); }
+.tutorial-pontos span.ativo { background: #ffb020; width: 16px; border-radius: 3px; }
+@media (prefers-reduced-motion: reduce) { .tutorial-foco, .tutorial-cartao { transition: none; } }
+
+/* ---------- Integrações em breve (menu Ferramentas) ---------- */
+.menu-item.menu-em-breve > span:not(.ico-item) { opacity: .75; }
+.selo-em-breve { background: rgba(255, 176, 32, .16); color: #ffb020; border-radius: 999px; padding: 1px 8px; font-weight: 600; font-size: 11px; }
+
+/* ---------- Funções visíveis (js/perfil-funcoes.js) ---------- */
+.pf-perfis { display: grid; gap: 8px; margin: 10px 0 14px; }
+.pf-opcao { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--borda, rgba(255,255,255,.12)); border-radius: 10px; cursor: pointer; }
+.pf-opcao:has(input:checked) { border-color: #ffb020; background: rgba(255, 176, 32, .08); }
+.pf-opcao input { margin-top: 3px; }
+.pf-opcao span { display: flex; flex-direction: column; gap: 2px; }
+.pf-opcao small { opacity: .75; }
+.pf-subtitulo { font-weight: 600; margin: 4px 0 6px; }
+.pf-funcoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.pf-funcoes.pf-bloqueado { opacity: .6; }
+.pf-grupo { border: 1px solid var(--borda, rgba(255,255,255,.12)); border-radius: 10px; padding: 6px 10px 8px; margin: 0; }
+.pf-grupo legend { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; opacity: .8; padding: 0 4px; }
+.pf-funcao { display: flex; gap: 8px; align-items: center; padding: 4px 0; font-size: 14px; cursor: pointer; }

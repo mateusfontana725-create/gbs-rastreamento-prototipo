@@ -3712,5 +3712,27 @@ console.log('Encerramento automático por inatividade (migração 087)');
   chk(/permission denied/.test(await erroDe(como(resp1, `select public.ultima_movimentacao_operacao($1)`, [opB.id])) || ''), 'ultima_movimentacao_operacao só roda no servidor');
 }
 
-console.log('\nMigrações 007–087 (PostgreSQL real): ' + ok + ' OK, ' + falha + ' falha(s)');
+console.log('Perfil de funções do responsável (migração 088)');
+{
+  const m88 = ler('supabase/migracoes/088_perfil_funcoes.sql').replace(/^notify .*$/m, '');
+  await db.exec(m88); await db.exec(m88);
+  chk(true, 'migração 088 executa duas vezes (idempotente)');
+  const proprio = async (uid) => (await como(uid, `select perfil_funcoes, funcoes_ocultas from public.responsaveis where user_id = $1`, [uid])).rows[0];
+  const p0 = await proprio(resp2);
+  chk(p0 && p0.perfil_funcoes === 'completo' && p0.funcoes_ocultas.length === 0, 'quem já existia fica com o perfil completo', p0);
+  const l1 = await rpc(resp1, 'admin_definir_funcoes', { p_user: resp2, p_perfil: 'personalizado', p_ocultas: ['sci', 'poa', 'sci', 'drone'] });
+  const r2 = l1.find((x) => x.user_id === resp2);
+  chk(r2.perfil_funcoes === 'personalizado' && JSON.stringify(r2.funcoes_ocultas) === JSON.stringify(['drone', 'poa', 'sci']), 'o administrador define as funções escondidas (sem repetir)', r2);
+  const p1 = await proprio(resp2);
+  chk(p1.perfil_funcoes === 'personalizado' && p1.funcoes_ocultas.includes('sci'), 'a própria pessoa lê o seu perfil (para a tela)', p1);
+  const l2 = await rpc(resp1, 'admin_definir_funcoes', { p_user: resp2, p_perfil: 'acompanhamento', p_ocultas: ['sci'] });
+  chk(l2.find((x) => x.user_id === resp2).funcoes_ocultas.length === 0, 'perfil pronto não guarda lista de escondidas');
+  chk(/perfil_funcoes_invalido/.test(await erroDe(rpc(resp1, 'admin_definir_funcoes', { p_user: resp2, p_perfil: 'tudo', p_ocultas: [] }))), 'perfil desconhecido é recusado');
+  chk(/perfil_funcoes_invalido/.test(await erroDe(rpc(resp1, 'admin_definir_funcoes', { p_user: resp2, p_perfil: 'personalizado', p_ocultas: ['<script>'] }))), 'chave de função estranha é recusada');
+  chk(/sem_permissao/.test(await erroDe(rpc(resp2, 'admin_definir_funcoes', { p_user: resp2, p_perfil: 'completo', p_ocultas: [] }))), 'quem não é administrador não muda o próprio perfil');
+  chk(/permission denied/.test(await erroDe(como(resp2, `update public.responsaveis set perfil_funcoes = 'completo' where user_id = $1`, [resp2])) || ''), 'ninguém altera a tabela direto');
+  await rpc(resp1, 'admin_definir_funcoes', { p_user: resp2, p_perfil: 'completo', p_ocultas: [] });
+}
+
+console.log('\nMigrações 007–088 (PostgreSQL real): ' + ok + ' OK, ' + falha + ' falha(s)');
 process.exit(falha ? 1 : 0);

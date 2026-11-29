@@ -109,6 +109,7 @@
     participante_liberado: 'Sua saída desta operação já foi liberada pelo responsável.',
     nao_pode_alterar_a_si: 'Você não pode desativar nem tirar o próprio acesso de administrador. Peça a outro administrador.',
     ultimo_admin: 'É preciso manter pelo menos um administrador ativo.',
+    perfil_funcoes_invalido: 'Perfil de funções inválido. Escolha um dos perfis da lista ou marque as funções de novo.',
     area_invalida: 'Área inválida: confira o raio (5 m a 50 km) ou desenhe pelo menos 3 pontos.',
     dados_invalidos: 'Dados inválidos. Confira os campos e tente de novo.',
     posicao_invalida: 'Coordenadas inválidas.',

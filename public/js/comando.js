@@ -597,6 +597,7 @@
 
   async function aposLogin(usuario) {
     est.usuario = usuario;
+    if (window.Tutorial) window.Tutorial.definirUsuario(usuario);
     var resp;
     try {
       // perfil de funções (migração 088); sem a migração, lê como antes (perfil completo)

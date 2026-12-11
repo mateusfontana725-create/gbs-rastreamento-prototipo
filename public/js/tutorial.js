@@ -1,17 +1,22 @@
 /* =====================================================================
  * tutorial.js — tutorial guiado do painel (a tela escurece e só a função da vez fica acesa, com a explicação).
- *   Abre sozinho na primeira vez que a pessoa entra numa operação (neste aparelho: gbs-tutorial-painel-visto) e a
- *   qualquer hora por Ferramentas › Ajustes › Tutorial do painel.
+ *   Só no PRIMEIRO acesso da pessoa: antes de tudo pergunta se ela quer ver ("Ver tutorial" / "Agora não" / ×). Quem já
+ *   viu ou dispensou não vê de novo: fica marcado no aparelho (gbs-tutorial-painel-visto) e na conta (user_metadata
+ *   tutorial_painel_visto, vale em qualquer aparelho); contas criadas antes de CONTAS_NOVAS_DESDE já usavam o app e não
+ *   recebem o convite. A qualquer hora: Ferramentas › Ajustes › Tutorial do painel. × fecha em qualquer passo.
  *   Pula as funções que não estão na tela (perfil de funções, celular, modo SCI). Teclas: → próximo, ← voltar, Esc sai.
- *   API: window.Tutorial = { iniciar(), talvezMostrar(), PASSOS }.
+ *   API: window.Tutorial = { iniciar(), talvezMostrar(), definirUsuario(usuario), terminar(), PASSOS }.
  * ===================================================================== */
 (function (raiz) {
   'use strict';
 
   var CHAVE_VISTO = 'gbs-tutorial-painel-visto';
+  // contas criadas antes disto já usavam o painel (o tutorial chegou na 1.20): não recebem o convite automático
+  var CONTAS_NOVAS_DESDE = '2026-12-11T00:00:00Z';
+  var usuario = null;
 
   var PASSOS = [
-    { titulo: 'Bem-vindo ao painel do comando', texto: 'Este tutorial mostra as principais funções em menos de um minuto. Use "Próximo" (ou as setas do teclado). Dá para pular quando quiser e rever depois em Ferramentas › Tutorial do painel.' },
+    { titulo: 'Bem-vindo ao painel do comando', texto: 'Este tutorial mostra as principais funções em menos de um minuto. Use "Próximo" (ou as setas do teclado). Dá para fechar no × ou pular quando quiser e rever depois em Ferramentas › Ajustes › Tutorial do painel.' },
     { alvo: '#mapa', titulo: 'Mapa da operação', texto: 'Aqui aparecem, ao vivo, as pessoas em campo, as trilhas de GPS, os setores e os pontos. Toque em alguém para abrir a ficha.' },
     { alvo: '#lateral', titulo: 'Participantes', texto: 'Quem está na operação e há quanto tempo mandou a última posição. O olho (👁) mostra só aquela pessoa no mapa.' },
     { alvo: '#menu-ponto', titulo: 'Marcar ponto', texto: 'Marque no mapa um ponto de interesse: vestígio, área de risco, base, local onde a pessoa foi vista…' },
@@ -29,7 +34,7 @@
     { titulo: 'Pronto!', texto: 'Bom trabalho. Para ver de novo: Ferramentas › Ajustes › Tutorial do painel.' },
   ];
 
-  var raizEl = null, foco = null, cartao = null, passos = [], i = 0, ouvintes = [];
+  var raizEl = null, foco = null, cartao = null, passos = [], i = 0, ouvintes = [], convite = false;
 
   function visivel(sel) {
     var e = document.querySelector(sel);
@@ -43,7 +48,7 @@
   function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
 
   function posicionar() {
-    if (!raizEl) return;
+    if (!raizEl || convite) return;
     var p = passos[i];
     var alvo = p.alvo ? visivel(p.alvo) : null;
     var M = 6, W = innerWidth, H = innerHeight;
@@ -74,10 +79,43 @@
     }
   }
 
+  function botaoFechar() {
+    var x = el('button', 'tutorial-fechar', '×'); x.type = 'button'; x.id = 'tutorial-fechar';
+    x.setAttribute('aria-label', 'Fechar o tutorial'); x.title = 'Fechar o tutorial';
+    x.addEventListener('click', terminar);
+    return x;
+  }
+
+  // Primeiro acesso: só pergunta; nada começa sem a pessoa querer
+  function mostrarConvite() {
+    convite = true;
+    cartao.innerHTML = '';
+    cartao.appendChild(botaoFechar());
+    var h = el('h2', 'tutorial-titulo', 'Primeira vez no painel?'); h.id = 'tutorial-titulo';
+    cartao.appendChild(h);
+    cartao.appendChild(el('p', 'tutorial-texto', 'Quer um passeio rápido pelas principais funções (menos de um minuto)? Se preferir, pule: dá para ver quando quiser em Ferramentas › Ajustes › Tutorial do painel.'));
+    var acoes = el('div', 'tutorial-acoes');
+    var nao = el('button', 'btn btn-pequeno tutorial-pular', 'Agora não'); nao.type = 'button'; nao.id = 'tutorial-agora-nao';
+    nao.addEventListener('click', terminar);
+    var sim = el('button', 'btn btn-pequeno btn-escuro', 'Ver tutorial'); sim.type = 'button'; sim.id = 'tutorial-ver';
+    sim.addEventListener('click', function () { convite = false; mostrar(0); });
+    acoes.appendChild(nao);
+    acoes.appendChild(sim);
+    cartao.appendChild(acoes);
+    foco.style.cssText = 'left:' + (innerWidth / 2) + 'px;top:' + (innerHeight / 2) + 'px;width:0;height:0';
+    foco.classList.add('sem-alvo');
+    var cw = Math.min(400, innerWidth - 32);
+    cartao.style.width = cw + 'px';
+    cartao.style.left = Math.round((innerWidth - cw) / 2) + 'px';
+    cartao.style.top = Math.round(Math.max(8, (innerHeight - (cartao.offsetHeight || 200)) / 2)) + 'px';
+    setTimeout(function () { sim.focus(); }, 30);
+  }
+
   function mostrar(n) {
     i = Math.max(0, Math.min(passos.length - 1, n));
     var p = passos[i];
     cartao.innerHTML = '';
+    cartao.appendChild(botaoFechar());
     cartao.appendChild(el('div', 'tutorial-contador', (i + 1) + ' de ' + passos.length));
     var h = el('h2', 'tutorial-titulo', p.titulo); h.id = 'tutorial-titulo';
     cartao.appendChild(h);
@@ -103,16 +141,49 @@
 
   function teclas(ev) {
     if (!raizEl) return;
-    if (ev.key === 'Escape') { ev.preventDefault(); terminar(); }
-    else if (ev.key === 'ArrowRight') { ev.preventDefault(); if (i === passos.length - 1) terminar(); else mostrar(i + 1); }
+    if (ev.key === 'Escape') { ev.preventDefault(); terminar(); return; }
+    if (convite) return;
+    if (ev.key === 'ArrowRight') { ev.preventDefault(); if (i === passos.length - 1) terminar(); else mostrar(i + 1); }
     else if (ev.key === 'ArrowLeft') { ev.preventDefault(); mostrar(i - 1); }
   }
 
   function ouvir(alvo, ev, fn, op) { alvo.addEventListener(ev, fn, op); ouvintes.push([alvo, ev, fn, op]); }
 
-  function iniciar() {
-    if (raizEl) return;
+  // Marca como visto no aparelho e na conta (vale nos outros aparelhos da pessoa)
+  function marcarVisto() {
     try { localStorage.setItem(CHAVE_VISTO, '1'); } catch (e) { /* sem armazenamento */ }
+    var meta = usuario && usuario.user_metadata;
+    if (!usuario || usuario.is_anonymous || (meta && meta.tutorial_painel_visto)) return;
+    try {
+      var cli = raiz.Comunicacao && raiz.Comunicacao.cliente;
+      if (cli && cli.auth && cli.auth.updateUser) {
+        cli.auth.updateUser({ data: { tutorial_painel_visto: true } }).then(function (r) {
+          if (r && r.data && r.data.user) usuario = r.data.user;
+        }, function () { /* sem rede: fica só no aparelho */ });
+      }
+    } catch (e) { /* ignora */ }
+  }
+
+  function jaViu() {
+    try { if (localStorage.getItem(CHAVE_VISTO) === '1') return true; } catch (e) { return true; }
+    if (!usuario) return false;
+    if (usuario.user_metadata && usuario.user_metadata.tutorial_painel_visto) return true;
+    // conta antiga: a pessoa já usava o painel antes do tutorial existir
+    if (usuario.created_at && usuario.created_at < CONTAS_NOVAS_DESDE) return true;
+    return false;
+  }
+
+  function definirUsuario(u) {
+    usuario = u || null;
+    // já viu em outro aparelho: guarda aqui também
+    if (usuario && usuario.user_metadata && usuario.user_metadata.tutorial_painel_visto) {
+      try { localStorage.setItem(CHAVE_VISTO, '1'); } catch (e) { /* ignora */ }
+    }
+  }
+
+  function iniciar(opcoes) {
+    if (raizEl) return;
+    marcarVisto();
     passos = PASSOS.filter(function (p) { return !p.alvo || visivel(p.alvo); });
     raizEl = el('div', 'tutorial');
     raizEl.setAttribute('role', 'dialog');
@@ -127,8 +198,8 @@
     document.body.appendChild(raizEl);
     document.body.classList.add('tutorial-ativo');
     ouvir(document, 'keydown', teclas, true);
-    ouvir(raiz, 'resize', posicionar);
-    mostrar(0);
+    ouvir(raiz, 'resize', function () { if (convite) mostrarConvite(); else posicionar(); });
+    if (opcoes && opcoes.convite) mostrarConvite(); else { convite = false; mostrar(0); }
   }
 
   function terminar() {
@@ -137,22 +208,21 @@
     ouvintes = [];
     raizEl.remove();
     raizEl = foco = cartao = null;
+    convite = false;
     document.body.classList.remove('tutorial-ativo');
   }
 
-  // Primeira vez neste aparelho: abre sozinho (um pouco depois, com o painel já desenhado)
+  // Primeiro acesso da pessoa: pergunta se quer ver (um pouco depois, com o painel já desenhado)
   var agendado = false;
   function talvezMostrar() {
-    if (agendado || raizEl) return;
-    var visto = false;
-    try { visto = localStorage.getItem(CHAVE_VISTO) === '1'; } catch (e) { visto = true; }
-    if (visto) return;
+    if (agendado || raizEl || jaViu()) return;
     agendado = true;
     setTimeout(function () {
-      if (document.querySelector('.modal') || !visivel('#mapa')) { agendado = false; return; }
-      iniciar();
+      agendado = false;
+      if (raizEl || jaViu() || document.querySelector('.modal') || !visivel('#mapa')) return;
+      iniciar({ convite: true });
     }, 1500);
   }
 
-  raiz.Tutorial = { iniciar: iniciar, talvezMostrar: talvezMostrar, terminar: terminar, PASSOS: PASSOS };
+  raiz.Tutorial = { iniciar: function () { iniciar(); }, talvezMostrar: talvezMostrar, definirUsuario: definirUsuario, terminar: terminar, jaViu: jaViu, PASSOS: PASSOS };
 })(typeof window !== 'undefined' ? window : globalThis);

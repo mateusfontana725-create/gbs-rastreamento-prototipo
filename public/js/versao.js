@@ -9,10 +9,13 @@
 (function (raiz) {
   'use strict';
 
-  var NUMERO = '1.20.0';
-  var DATA = '2026-11-29';
+  var NUMERO = '1.20.1';
+  var DATA = '2026-12-11';
   // Mais recente primeiro. Textos curtos, para quem usa (não para quem programa).
   var NOVIDADES = [
+    { versao: '1.20.1', data: '2026-12-11', itens: [
+      'Tutorial do painel só no primeiro acesso da pessoa: quem já usava o painel não vê mais, e quem já viu (ou dispensou) num aparelho não vê de novo em outro. No primeiro acesso ele só pergunta se você quer ver ("Ver tutorial" ou "Agora não"); em qualquer passo dá para fechar no ×, no "Pular tutorial" ou com Esc. Para ver de novo: Ferramentas › Ajustes › Tutorial do painel.',
+    ] },
     { versao: '1.20.0', data: '2026-11-29', itens: [
       'Funções visíveis: o administrador escolhe o que cada responsável vê no painel (Responsáveis › pessoa › Funções visíveis): Completo, Busca (sem o SCI), Só acompanhar (mapa, mensagens, dashboard, IPO, relatórios…) ou Personalizado, marcando função por função. O administrador sempre vê tudo. Precisa da migração 088 no Supabase.',
       'Tutorial do painel: na primeira vez que você entra numa operação, a tela escurece e cada função principal fica acesa com a explicação. Dá para pular, voltar e rever quando quiser em Ferramentas › Ajustes › Tutorial do painel.',

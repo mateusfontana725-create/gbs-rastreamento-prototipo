@@ -410,7 +410,7 @@
     $('menu-aparencia').addEventListener('click', function () { fecharMenu(false); if (window.Personalizar) window.Personalizar.iniciar(); });
     $('menu-tutorial').addEventListener('click', function () { fecharMenu(false); if (window.Tutorial) window.Tutorial.iniciar(); });
     $('menu-integ-drone').addEventListener('click', function () { fecharMenu(false); avisoEmBreve('Trilhas do drone', 'Em breve: a trilha que o drone registrou, trazida direto do site do fabricante, vai aparecer no mapa da operação e entrar nos relatórios, junto com as trilhas das equipes.'); });
-    $('menu-integ-caes').addEventListener('click', function () { fecharMenu(false); avisoEmBreve('Treinamento de cães (binômios)', 'Em breve: ligação com o aplicativo de treinamento de cães, para trazer os binômios (cão e condutor) e o histórico de treino para a operação.'); });
+    $('menu-integ-caes').addEventListener('click', function () { fecharMenu(false); if (window.K9Tela) window.K9Tela.abrir(); else avisoEmBreve('Treinamento de cães (binômios)', 'Não foi possível abrir agora. Recarregue a página e tente de novo.'); });
     $('menu-cenario').addEventListener('click', function () { fecharMenu(false); if (window.BuscaCenario) window.BuscaCenario.abrir(); });
     $('btn-regua').addEventListener('click', alternarRegua);
     $('btn-recolher-topo').addEventListener('click', function () { UI.aparencia.definirTopoOculto(true); });

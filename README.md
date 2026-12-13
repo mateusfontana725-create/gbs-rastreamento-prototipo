@@ -39,6 +39,16 @@ Realtime, Storage privado para as fotos) e **Vercel** (hospedagem e três funç�
   maiores que 5 minutos sem pontos **não são ligados por uma reta** (para não sugerir que a área foi
   percorrida) e pontos com precisão pior que 100 m não entram na trilha.
 
+### Treinamento de cães (binômios) — migração 089, versão 1.21.0
+Ferramentas › Integrações › **Treinamento de cães (binômios)** (antes "em breve"). Janela com dez abas, para quem cuida do treino dos cães de busca:
+- **Cães** (raça, nascimento, peso, drives, microchip, situação, certificações) e **Condutores** (posto, unidade, especialidade, experiência).
+- **Binômios**: cão + condutor, ranking dos ativos (40% da taxa de acerto + 3 pontos por fase mais alta + 2 por sessão nos últimos 30 dias) e histórico.
+- **Treino**: antes de cada sessão, checklist de 20 itens (os 14 obrigatórios precisam estar marcados); formulário com amostra, ambiente, resultado, clima, terreno, comportamentos e indicações; cronômetro com avisos aos 15, 20 e 30 minutos; planilha CSV protegida contra fórmulas.
+- **Fases**: dois protocolos de 20 fases (detecção de restos humanos e rastreamento de 0 a 72 h de envelhecimento). O app sugere o avanço (HRD: 3 sessões e 80% de acertos nas últimas 5; rastreamento: 2 aprovadas seguidas), mas quem decide é o condutor.
+- **Locais** (busca e filtros, visitas), **Agenda** (calendário do mês, compromissos e meta semanal em dias de treino), **Exames** simulados (básico em 3 níveis e avançado em 4 fases, com laudo para copiar; item obrigatório não aprovado reprova) e **Formação** (cursos e competências).
+- Os registros são do próprio responsável e não dependem de uma operação aberta (tabela `k9_registros`, só por `k9_listar`/`k9_salvar`/`k9_excluir`). Material de apoio ao treino: **não é avaliação nem certificação oficial**.
+- Testes: `node testes/k9_treino.test.js` e o bloco "Treinamento de cães" de `npm run test:banco`.
+
 ### Estados mostrados no painel
 
 | Indicador | Significado |
@@ -2352,6 +2362,7 @@ rastreamento-sar/
 │   ├── filtro_gps.test.js      teste do filtro de GPS e do desenho das falhas (node, sem dependências)
 │   ├── coords.test.js          teste das conversões de coordenadas (UTM, MGRS, GMS, rumo, sol)
 │   ├── trilha_local.test.js    teste da fila offline (pendentes, confirmação, reenvio sem duplicar)
+│   ├── k9_treino.test.js         treinamento de cães: fases, checklist, exames, ranking e relatório
 │   └── banco_migracoes.test.mjs  schema e migrações num PostgreSQL real (PGlite): RLS e fluxos (npm run test:banco)
 ├── android/                    aplicativo Android do participante (GBS Busca): WebView da página + serviço de GPS
 │   ├── app/src/main/java/br/gbs/busca/   MainActivity (página e ponte), RastreioService, FiltroGps, FilaPontos, Sincronizador

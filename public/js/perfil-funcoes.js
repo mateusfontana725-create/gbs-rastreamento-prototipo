@@ -46,7 +46,7 @@
     { chave: 'relatorios', nome: 'Relatórios', grupo: 'Registros', ids: ['menu-relatorio'] },
     { chave: 'dados', nome: 'Dados da operação', grupo: 'Registros', ids: ['menu-dados-op'] },
     { chave: 'sci', nome: 'Modo SCI', grupo: 'SCI', ids: ['modo-seletor'] },
-    { chave: 'integracoes', nome: 'Integrações (em breve)', grupo: 'Integrações', ids: ['menu-integ-drone', 'menu-integ-caes'] },
+    { chave: 'integracoes', nome: 'Integrações (treinamento de cães e drone)', grupo: 'Integrações', ids: ['menu-integ-drone', 'menu-integ-caes'] },
   ];
   var CHAVES = FUNCOES.map(function (f) { return f.chave; });
   var SO_ACOMPANHAR = ['mensagens', 'ajuda', 'dashboard', 'briefing', 'diario', 'relatorios', 'dados', 'meteo'];

@@ -3734,5 +3734,40 @@ console.log('Perfil de funções do responsável (migração 088)');
   await rpc(resp1, 'admin_definir_funcoes', { p_user: resp2, p_perfil: 'completo', p_ocultas: [] });
 }
 
-console.log('\nMigrações 007–088 (PostgreSQL real): ' + ok + ' OK, ' + falha + ' falha(s)');
+console.log('Treinamento de cães (migração 089)');
+{
+  const m89 = ler('supabase/migracoes/089_treinamento_caes.sql').replace(/^notify .*$/m, '');
+  await db.exec(m89); await db.exec(m89);
+  chk(true, 'migração 089 executa duas vezes (idempotente)');
+  const cao = await rpc(resp1, 'k9_salvar', { p_tipo: 'cao', p_id: null, p_dados: { nome: 'Thor', raca: 'Pastor Alemão' } });
+  chk(cao.id && cao.tipo === 'cao' && cao.dados.nome === 'Thor', 'o responsável guarda um cão', cao);
+  const alt = await rpc(resp1, 'k9_salvar', { p_tipo: 'cao', p_id: cao.id, p_dados: { nome: 'Thor II' } });
+  chk(alt.id === cao.id && alt.dados.nome === 'Thor II', 'alterar mantém o mesmo registro');
+  const l1 = await rpc(resp1, 'k9_listar', {});
+  chk(l1.length === 1 && l1[0].dados.nome === 'Thor II', 'a lista traz só o que é da pessoa', l1);
+  chk((await rpc(resp2, 'k9_listar', {})).length === 0, 'outro responsável não vê nada do primeiro');
+  chk(/k9_registro_nao_encontrado/.test(await erroDe(rpc(resp2, 'k9_salvar', { p_tipo: 'cao', p_id: cao.id, p_dados: { nome: 'Roubado' } }))), 'ninguém altera registro de outra pessoa');
+  chk(/k9_registro_nao_encontrado/.test(await erroDe(rpc(resp2, 'k9_excluir', { p_id: cao.id }))), 'ninguém exclui registro de outra pessoa');
+  chk(/k9_registro_invalido/.test(await erroDe(rpc(resp1, 'k9_salvar', { p_tipo: 'cao', p_id: null, p_dados: { nome: '  ' } }))), 'cão sem nome é recusado');
+  chk(/k9_registro_invalido/.test(await erroDe(rpc(resp1, 'k9_salvar', { p_tipo: 'viatura', p_id: null, p_dados: { nome: 'x' } }))), 'tipo desconhecido é recusado');
+  chk(/k9_registro_invalido/.test(await erroDe(rpc(resp1, 'k9_salvar', { p_tipo: 'sessao', p_id: null, p_dados: { fase: 1 } }))), 'sessão sem cão é recusada');
+  chk(/k9_registro_invalido/.test(await erroDe(rpc(resp1, 'k9_salvar', { p_tipo: 'binomio', p_id: null, p_dados: { cao_id: 'a' } }))), 'binômio sem condutor é recusado');
+  chk(/k9_registro_invalido/.test(await erroDe(rpc(resp1, 'k9_salvar', { p_tipo: 'local', p_id: null, p_dados: { nome: 'x', obs: 'a'.repeat(61000) } }))), 'registro enorme é recusado');
+  // configuração: uma só por pessoa, sempre substitui
+  const c1 = await rpc(resp1, 'k9_salvar', { p_tipo: 'config', p_id: null, p_dados: { meta_semanal: 4 } });
+  const c2 = await rpc(resp1, 'k9_salvar', { p_tipo: 'config', p_id: null, p_dados: { meta_semanal: 5 } });
+  chk(c1.id === c2.id && c2.dados.meta_semanal === 5, 'a configuração é uma só e se substitui', c2);
+  chk(/k9_registro_nao_encontrado/.test(await erroDe(rpc(resp1, 'k9_excluir', { p_id: c1.id }))), 'a configuração não se exclui');
+  // exclusão tira só o registro pedido
+  const sess = await rpc(resp1, 'k9_salvar', { p_tipo: 'sessao', p_id: null, p_dados: { cao: 'Thor II', fase: 1 } });
+  await rpc(resp1, 'k9_excluir', { p_id: sess.id });
+  const l2 = await rpc(resp1, 'k9_listar', {});
+  chk(l2.length === 2 && !l2.some((x) => x.id === sess.id) && l2.some((x) => x.id === cao.id), 'excluir tira só o registro pedido');
+  // tabela fechada para escrita direta e leitura só do dono
+  chk(/permission denied/.test(await erroDe(como(resp1, `insert into public.k9_registros (tipo, dados) values ('cao', '{"nome":"x"}')`)) || ''), 'ninguém escreve direto na tabela');
+  chk((await como(resp2, `select id from public.k9_registros`)).rows.length === 0, 'a leitura direta também respeita o dono');
+  chk(/permission denied|sem_permissao/.test(await erroDe(como(null, `select public.k9_listar()`, [], 'anon')) || ''), 'sem login não lê');
+}
+
+console.log('\nMigrações 007–089 (PostgreSQL real): ' + ok + ' OK, ' + falha + ' falha(s)');
 process.exit(falha ? 1 : 0);

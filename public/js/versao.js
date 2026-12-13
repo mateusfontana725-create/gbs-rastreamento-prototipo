@@ -9,10 +9,13 @@
 (function (raiz) {
   'use strict';
 
-  var NUMERO = '1.20.1';
-  var DATA = '2026-12-11';
+  var NUMERO = '1.21.0';
+  var DATA = '2026-12-13';
   // Mais recente primeiro. Textos curtos, para quem usa (não para quem programa).
   var NOVIDADES = [
+    { versao: '1.21.0', data: '2026-12-13', itens: [
+      'Treinamento de cães (binômios): o item que estava "em breve" em Ferramentas › Integrações agora abre. Cadastro de cães (com drives, microchip e certificações) e de condutores, binômios com ranking, diário de treino com checklist antes da sessão e cronômetro com avisos de fadiga (15, 20 e 30 minutos), protocolos de 20 fases (detecção de restos humanos e rastreamento) com sugestão de avanço, locais de treino, agenda com calendário e meta semanal, exames simulados (básico em 3 níveis e avançado em 4 fases) com laudo e formação do condutor (cursos e competências). Os registros são seus e não dependem de uma operação aberta. Material de apoio ao treino: não é avaliação nem certificação oficial. Precisa da migração 089 no Supabase.',
+    ] },
     { versao: '1.20.1', data: '2026-12-11', itens: [
       'Tutorial do painel só no primeiro acesso da pessoa: quem já usava o painel não vê mais, e quem já viu (ou dispensou) num aparelho não vê de novo em outro. No primeiro acesso ele só pergunta se você quer ver ("Ver tutorial" ou "Agora não"); em qualquer passo dá para fechar no ×, no "Pular tutorial" ou com Esc. Para ver de novo: Ferramentas › Ajustes › Tutorial do painel.',
     ] },

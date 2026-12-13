@@ -41,7 +41,7 @@ teste('só acompanhar mantém mensagens, dashboard, relatórios e IPO', () => {
 teste('personalizado usa a lista e ignora chave desconhecida', () => {
   assert.deepStrictEqual(P.ocultas({ perfil_funcoes: 'personalizado', funcoes_ocultas: ['sci', 'nao-existe'] }), ['sci']);
 });
-teste('seções "Integrações (em breve)" e o item Tutorial estão no menu', () => {
+teste('seção "Integrações" e o item Tutorial estão no menu', () => {
   assert.ok(/data-secao="integracoes"/.test(html) && existe('menu-integ-drone') && existe('menu-integ-caes') && existe('menu-tutorial'));
   assert.ok(/js\/perfil-funcoes\.js/.test(html) && /js\/tutorial\.js/.test(html));
 });

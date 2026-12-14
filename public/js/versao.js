@@ -9,10 +9,13 @@
 (function (raiz) {
   'use strict';
 
-  var NUMERO = '1.21.0';
-  var DATA = '2026-12-13';
+  var NUMERO = '1.21.1';
+  var DATA = '2026-12-14';
   // Mais recente primeiro. Textos curtos, para quem usa (não para quem programa).
   var NOVIDADES = [
+    { versao: '1.21.1', data: '2026-12-14', itens: [
+      'Treinamento de cães saiu de dentro da operação: agora é um botão "Treinamento de cães" na tela de operações, e dá para usar sem criar nenhuma operação. É uma função como as outras: o administrador escolhe quem a vê em Responsáveis › Funções visíveis (o administrador vê sempre).',
+    ] },
     { versao: '1.21.0', data: '2026-12-13', itens: [
       'Treinamento de cães (binômios): o item que estava "em breve" em Ferramentas › Integrações agora abre. Cadastro de cães (com drives, microchip e certificações) e de condutores, binômios com ranking, diário de treino com checklist antes da sessão e cronômetro com avisos de fadiga (15, 20 e 30 minutos), protocolos de 20 fases (detecção de restos humanos e rastreamento) com sugestão de avanço, locais de treino, agenda com calendário e meta semanal, exames simulados (básico em 3 níveis e avançado em 4 fases) com laudo e formação do condutor (cursos e competências). Os registros são seus e não dependem de uma operação aberta. Material de apoio ao treino: não é avaliação nem certificação oficial. Precisa da migração 089 no Supabase.',
     ] },

@@ -40,7 +40,7 @@ Realtime, Storage privado para as fotos) e **Vercel** (hospedagem e três funç�
   percorrida) e pontos com precisão pior que 100 m não entram na trilha.
 
 ### Treinamento de cães (binômios) — migração 089, versão 1.21.0
-Ferramentas › Integrações › **Treinamento de cães (binômios)** (antes "em breve"). Janela com dez abas, para quem cuida do treino dos cães de busca:
+Botão **Treinamento de cães** na tela de operações, fora de qualquer operação (é uma função: o administrador a esconde por responsável em Funções visíveis; administrador vê sempre). Janela com dez abas, para quem cuida do treino dos cães de busca:
 - **Cães** (raça, nascimento, peso, drives, microchip, situação, certificações) e **Condutores** (posto, unidade, especialidade, experiência).
 - **Binômios**: cão + condutor, ranking dos ativos (40% da taxa de acerto + 3 pontos por fase mais alta + 2 por sessão nos últimos 30 dias) e histórico.
 - **Treino**: antes de cada sessão, checklist de 20 itens (os 14 obrigatórios precisam estar marcados); formulário com amostra, ambiente, resultado, clima, terreno, comportamentos e indicações; cronômetro com avisos aos 15, 20 e 30 minutos; planilha CSV protegida contra fórmulas.

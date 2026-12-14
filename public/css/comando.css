@@ -3651,3 +3651,6 @@ body.sci-mapa #tela-painel #btn-voltar, body.sci-mapa #tela-painel .titulo-op, b
 .k9-par { display: flex; gap: 6px; margin-left: auto; }
 @media (max-width: 600px) { .k9-cert-novo { grid-template-columns: 1fr; } .k9-conteudo { max-height: 58vh; } }
 html[data-tema="claro"] .k9-cartao, html[data-tema="claro"] .k9-numero, html[data-tema="claro"] .k9-dia { background: #fff; }
+
+.vistas-linha { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 14px; }
+.vistas-linha .vistas { margin: 0; }

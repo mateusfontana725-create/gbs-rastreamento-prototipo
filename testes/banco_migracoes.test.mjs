@@ -3769,5 +3769,56 @@ console.log('Treinamento de cães (migração 089)');
   chk(/permission denied|sem_permissao/.test(await erroDe(como(null, `select public.k9_listar()`, [], 'anon')) || ''), 'sem login não lê');
 }
 
-console.log('\nMigrações 007–089 (PostgreSQL real): ' + ok + ' OK, ' + falha + ' falha(s)');
+console.log('Perfis de acesso criados pelo administrador (migração 090)');
+{
+  const m90 = ler('supabase/migracoes/090_perfis_acesso.sql').replace(/^notify .*$/m, '');
+  await db.exec(m90); await db.exec(m90);
+  chk(true, 'migração 090 executa duas vezes (idempotente)');
+  const lp = await rpc(resp1, 'admin_salvar_perfil_acesso', { p_id: null, p_nome: '  Só   ver o mapa ', p_descricao: 'Mapa e camadas', p_funcoes: ['camadas', 'filtro-mapa', 'camadas'] });
+  const mapa = lp.find((x) => x.nome === 'Só ver o mapa');
+  chk(mapa && JSON.stringify(mapa.funcoes) === JSON.stringify(['camadas', 'filtro-mapa']) && Number(mapa.pessoas) === 0, 'o administrador cria um perfil (nome limpo, funções sem repetir)', lp);
+  chk(/perfil_acesso_nome_repetido/.test(await erroDe(rpc(resp1, 'admin_salvar_perfil_acesso', { p_id: null, p_nome: 'só VER o mapa', p_descricao: '', p_funcoes: [] }))), 'nome repetido (maiúsculas não contam) é recusado');
+  chk(/perfil_acesso_invalido/.test(await erroDe(rpc(resp1, 'admin_salvar_perfil_acesso', { p_id: null, p_nome: 'x', p_descricao: '', p_funcoes: [] }))), 'nome curto é recusado');
+  chk(/perfil_acesso_invalido/.test(await erroDe(rpc(resp1, 'admin_salvar_perfil_acesso', { p_id: null, p_nome: 'Outro', p_descricao: '', p_funcoes: ['<b>'] }))), 'chave de função estranha é recusada');
+  chk(/sem_permissao/.test(await erroDe(rpc(resp2, 'admin_salvar_perfil_acesso', { p_id: null, p_nome: 'Meu', p_descricao: '', p_funcoes: [] }))), 'quem não é administrador não cria perfil');
+  chk(/sem_permissao/.test(await erroDe(rpc(resp2, 'admin_listar_perfis_acesso', {}))), 'quem não é administrador não lista os perfis');
+  chk((await como(resp2, `select id from public.perfis_acesso`)).rows.length === 0, 'sem perfil, o responsável não lê nenhum perfil');
+  // atribuir a uma pessoa
+  const lr = await rpc(resp1, 'admin_definir_perfil_acesso', { p_user: resp2, p_perfil: mapa.id });
+  const r2 = lr.find((x) => x.user_id === resp2);
+  chk(r2.perfil_id === mapa.id && r2.perfil_nome === 'Só ver o mapa' && r2.perfil_lista.includes('camadas'), 'o administrador dá o perfil a uma pessoa (a lista mostra o nome)', r2);
+  const proprio = (await como(resp2, `select p.nome, p.funcoes from public.responsaveis r join public.perfis_acesso p on p.id = r.perfil_id where r.user_id = $1`, [resp2])).rows[0];
+  chk(proprio && proprio.nome === 'Só ver o mapa', 'a pessoa lê o próprio perfil (para a tela)', proprio);
+  chk((await como(resp2, `select id from public.perfis_acesso`)).rows.length === 1, 'e só o próprio');
+  chk(/permission denied/.test(await erroDe(como(resp2, `update public.perfis_acesso set funcoes = '{sci}'`)) || ''), 'ninguém altera a tabela direto');
+  chk(/permission denied/.test(await erroDe(como(resp2, `update public.responsaveis set perfil_id = null where user_id = $1`, [resp2])) || ''), 'a pessoa não troca o próprio perfil');
+  // alterar
+  const la = await rpc(resp1, 'admin_salvar_perfil_acesso', { p_id: mapa.id, p_nome: 'Só ver o mapa', p_descricao: 'Mapa', p_funcoes: ['camadas'] });
+  chk(la.find((x) => x.id === mapa.id).funcoes.length === 1 && Number(la.find((x) => x.id === mapa.id).pessoas) === 1, 'alterar o perfil muda para quem usa (conta as pessoas)');
+  chk(/perfil_acesso_nao_encontrado/.test(await erroDe(rpc(resp1, 'admin_salvar_perfil_acesso', { p_id: '00000000-0000-0000-0000-000000000000', p_nome: 'Fantasma', p_descricao: '', p_funcoes: [] }))), 'alterar perfil que não existe é recusado');
+  // perfil da 088 tira o criado
+  const l88 = await rpc(resp1, 'admin_definir_funcoes', { p_user: resp2, p_perfil: 'busca', p_ocultas: [] });
+  chk(l88.find((x) => x.user_id === resp2).perfil_id === null, 'escolher um perfil pronto (088) tira o perfil criado');
+  // atribuir vários de uma vez
+  const resp3 = await usuario('r3perf@cbm', false);
+  await db.query(`insert into public.responsaveis (user_id, nome) values ($1, 'Sd Três')`, [resp3]);
+  let lv = await rpc(resp1, 'admin_atribuir_perfil_acesso', { p_perfil: mapa.id, p_usuarios: [resp2, resp3] });
+  chk(lv.filter((x) => x.perfil_id === mapa.id).length === 2, 'vários de uma vez', lv.map((x) => x.perfil_id));
+  lv = await rpc(resp1, 'admin_atribuir_perfil_acesso', { p_perfil: mapa.id, p_usuarios: [resp3] });
+  chk(lv.find((x) => x.user_id === resp2).perfil_id === null && lv.find((x) => x.user_id === resp3).perfil_id === mapa.id, 'quem saiu da lista volta ao perfil pronto');
+  // excluir: quem usava vai para outro perfil
+  const lo = await rpc(resp1, 'admin_salvar_perfil_acesso', { p_id: null, p_nome: 'Comunicação', p_descricao: '', p_funcoes: ['mensagens'] });
+  const com = lo.find((x) => x.nome === 'Comunicação');
+  chk(/perfil_acesso_nao_encontrado/.test(await erroDe(rpc(resp1, 'admin_excluir_perfil_acesso', { p_id: mapa.id, p_mover_para: mapa.id }))), 'não move para o próprio perfil que sai');
+  const le = await rpc(resp1, 'admin_excluir_perfil_acesso', { p_id: mapa.id, p_mover_para: com.id });
+  chk(!le.some((x) => x.id === mapa.id) && Number(le.find((x) => x.id === com.id).pessoas) === 1, 'excluir passa as pessoas para o perfil escolhido', le);
+  await rpc(resp1, 'admin_excluir_perfil_acesso', { p_id: com.id, p_mover_para: null });
+  const r3 = (await como(resp3, `select perfil_id, perfil_funcoes from public.responsaveis where user_id = $1`, [resp3])).rows[0];
+  chk(r3.perfil_id === null && r3.perfil_funcoes === 'completo', 'sem destino, volta ao perfil pronto (nada é apagado)', r3);
+  chk(/sem_permissao/.test(await erroDe(rpc(resp2, 'admin_excluir_perfil_acesso', { p_id: com.id, p_mover_para: null }))), 'quem não é administrador não exclui');
+  chk(/permission denied|sem_permissao/.test(await erroDe(como(null, `select public.admin_listar_perfis_acesso()`, [], 'anon')) || ''), 'sem login não lista');
+  await rpc(resp1, 'admin_definir_funcoes', { p_user: resp2, p_perfil: 'completo', p_ocultas: [] });
+}
+
+console.log('\nMigrações 007–090 (PostgreSQL real): ' + ok + ' OK, ' + falha + ' falha(s)');
 process.exit(falha ? 1 : 0);

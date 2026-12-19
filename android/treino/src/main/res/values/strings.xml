@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app_name">GBS Treino de Cães</string>
+  <string name="servidor_titulo">Endereço do sistema</string>
+  <string name="servidor_texto">Digite o endereço do sistema GBS (o mesmo do painel dos responsáveis), por exemplo https://rastreamento-sar.vercel.app</string>
+  <string name="servidor_dica">https://…</string>
+  <string name="servidor_ok">Abrir</string>
+  <string name="servidor_invalido">Endereço inválido. Use o endereço completo, começando por https://</string>
+  <string name="sem_pagina_titulo">Sem internet</string>
+  <string name="sem_pagina_texto">Não foi possível abrir o Treinamento de cães. Confira a internet e tente de novo.</string>
+  <string name="tentar_de_novo">Tentar de novo</string>
+  <string name="trocar_servidor">Trocar o endereço</string>
+  <string name="arquivo_salvo">Salvo em Downloads: %1$s</string>
+  <string name="sem_app_para_abrir">Nenhum aplicativo para abrir este link.</string>
+</resources>

@@ -1,9 +1,10 @@
 name: Aplicativo Android (APK)
 
-# Gera o APK do participante (android/) e publica num Release do repositório, de onde o botão
-# "Baixar aplicativo" da página do participante baixa (/api/app?baixar=1):
-#   main   → Release "app-android"        (produção)
-#   testes → Release "app-android-testes" (para testar antes de subir para a main; não troca o APK de produção)
+# Gera os dois APKs e publica cada um num Release do repositório:
+#   android/app    participante (GBS Busca)       → "app-android"[-testes]/gbs-busca.apk        (/api/app?baixar=1)
+#   android/treino Treinamento de cães (GBS Treino) → "app-treino-caes"[-testes]/gbs-treino-caes.apk (/api/app?app=treino&baixar=1)
+#   main   → Releases de produção
+#   testes → Releases "-testes" (para testar antes de subir para a main; não troca os APKs de produção)
 # Uma execução antiga (ex.: "Re-run" de um build velho) nunca substitui um APK mais novo no Release.
 on:
   push:
@@ -73,8 +74,10 @@ jobs:
           chmod +x gradlew
           ./gradlew --no-daemon --console=plain testReleaseUnitTest lintRelease assembleRelease
           cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/gbs-busca.apk"
+          cp treino/build/outputs/apk/release/treino-release.apk "$GITHUB_WORKSPACE/gbs-treino-caes.apk"
           cd "$GITHUB_WORKSPACE"
           sha256sum gbs-busca.apk | tee gbs-busca.apk.sha256
+          sha256sum gbs-treino-caes.apk | tee gbs-treino-caes.apk.sha256
 
       - uses: actions/upload-artifact@v4
         with:
@@ -82,30 +85,37 @@ jobs:
           path: |
             gbs-busca.apk
             gbs-busca.apk.sha256
+            gbs-treino-caes.apk
+            gbs-treino-caes.apk.sha256
 
-      - name: Publicar no Release
+      - name: Publicar nos Releases
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if [ "$GITHUB_REF_NAME" = "main" ]; then TAG=app-android; TITULO="Aplicativo Android (GBS Busca)";
-          else TAG=app-android-testes; TITULO="Aplicativo Android (GBS Busca) — testes"; fi
           NUM=${{ github.run_number }}
           VERSAO="1.0.$NUM"
-          NOTAS="GBS Busca $VERSAO (branch ${GITHUB_REF_NAME}, commit ${GITHUB_SHA::7}). SHA-256: $(cut -d' ' -f1 gbs-busca.apk.sha256)."
-          if [ "$ASSINADO" != "true" ]; then NOTAS="$NOTAS Assinado com chave de teste: para instalar uma versão nova, desinstale a anterior."; fi
-          if ! gh release view "$TAG" >/dev/null 2>&1; then
-            gh release create "$TAG" --title "$TITULO" --notes "$NOTAS" --prerelease --target "$GITHUB_SHA"
-          else
-            # o Android não instala versão menor por cima de maior: um build velho não substitui o que está publicado
-            ATUAL=$(gh release view "$TAG" --json body -q .body | grep -oE 'GBS Busca 1\.0\.[0-9]+' | head -1 | grep -oE '[0-9]+$' || true)
-            if [ -n "$ATUAL" ] && [ "$NUM" -lt "$ATUAL" ]; then
-              echo "::warning::O Release $TAG já tem a versão 1.0.$ATUAL; esta execução (1.0.$NUM) é mais antiga e não foi publicada."
-              exit 0
+          # publicar TAG TITULO NOME ARQUIVO: um build velho nunca substitui um APK mais novo no Release
+          publicar() {
+            TAG="$1"; TITULO="$2"; NOME="$3"; ARQ="$4"
+            NOTAS="$NOME $VERSAO (branch ${GITHUB_REF_NAME}, commit ${GITHUB_SHA::7}). SHA-256: $(cut -d' ' -f1 "$ARQ.sha256")."
+            if [ "$ASSINADO" != "true" ]; then NOTAS="$NOTAS Assinado com chave de teste: para instalar uma versão nova, desinstale a anterior."; fi
+            if ! gh release view "$TAG" >/dev/null 2>&1; then
+              gh release create "$TAG" --title "$TITULO" --notes "$NOTAS" --prerelease --target "$GITHUB_SHA"
+            else
+              # o Android não instala versão menor por cima de maior
+              ATUAL=$(gh release view "$TAG" --json body -q .body | grep -oE "$NOME 1\.0\.[0-9]+" | head -1 | grep -oE '[0-9]+$' || true)
+              if [ -n "$ATUAL" ] && [ "$NUM" -lt "$ATUAL" ]; then
+                echo "::warning::O Release $TAG já tem a versão 1.0.$ATUAL; esta execução (1.0.$NUM) é mais antiga e não foi publicada."
+                return 0
+              fi
+              gh release edit "$TAG" --notes "$NOTAS"
             fi
-            gh release edit "$TAG" --notes "$NOTAS"
-          fi
-          gh release upload "$TAG" gbs-busca.apk gbs-busca.apk.sha256 --clobber
-          # confere que o arquivo publicado é o deste build
-          gh release download "$TAG" -p gbs-busca.apk -O publicado.apk --clobber
-          [ "$(sha256sum publicado.apk | cut -d' ' -f1)" = "$(cut -d' ' -f1 gbs-busca.apk.sha256)" ] || { echo "::error::O APK publicado não confere com o gerado."; exit 1; }
-          echo "Publicado: https://github.com/${GITHUB_REPOSITORY}/releases/download/$TAG/gbs-busca.apk ($VERSAO)"
+            gh release upload "$TAG" "$ARQ" "$ARQ.sha256" --clobber
+            # confere que o arquivo publicado é o deste build
+            gh release download "$TAG" -p "$ARQ" -O publicado.apk --clobber
+            [ "$(sha256sum publicado.apk | cut -d' ' -f1)" = "$(cut -d' ' -f1 "$ARQ.sha256")" ] || { echo "::error::O APK publicado ($ARQ) não confere com o gerado."; exit 1; }
+            echo "Publicado: https://github.com/${GITHUB_REPOSITORY}/releases/download/$TAG/$ARQ ($VERSAO)"
+          }
+          if [ "$GITHUB_REF_NAME" = "main" ]; then SUF=""; T=""; else SUF="-testes"; T=" — testes"; fi
+          publicar "app-android$SUF" "Aplicativo Android (GBS Busca)$T" "GBS Busca" gbs-busca.apk
+          publicar "app-treino-caes$SUF" "Aplicativo Android (GBS Treino de Cães)$T" "GBS Treino" gbs-treino-caes.apk

@@ -170,6 +170,28 @@ function resposta() {
     delete process.env.APP_ANDROID_URL;
     global.fetch = fetchOriginal;
   });
+  await teste('/api/app?app=treino: aplicativo do Treinamento de cães (outro Release, outro nome e pacote)', async () => {
+    let r = resposta();
+    await api()({ method: 'GET', query: { app: 'treino' } }, r);
+    assert.deepStrictEqual(r.body, { disponivel: true, baixar: '/api/app?app=treino&baixar=1', pacote: 'br.gbs.treinocaes' });
+    const chamadas = fetchFalso(respostaHttp(APK));
+    r = resposta(); await api()({ method: 'GET', query: { app: 'treino', baixar: '1' } }, r);
+    assert.strictEqual(r.code, 200);
+    assert.ok(/\/releases\/download\/app-treino-caes\/gbs-treino-caes\.apk$/.test(chamadas[0].url), chamadas[0].url);
+    assert.ok(/filename="gbs-treino-caes\.apk"/.test(r.headers['Content-Disposition']));
+    process.env.VERCEL_GIT_COMMIT_REF = 'testes';
+    const c2 = fetchFalso(respostaHttp(APK));
+    r = resposta(); await api()({ method: 'GET', query: { app: 'treino', baixar: '1' } }, r);
+    assert.ok(/\/app-treino-caes-testes\/gbs-treino-caes\.apk$/.test(c2[0].url), c2[0].url);
+    delete process.env.VERCEL_GIT_COMMIT_REF;
+    process.env.APP_TREINO_URL = 'desligado';
+    r = resposta(); await api()({ method: 'GET', query: { app: 'treino' } }, r);
+    assert.strictEqual(r.body.disponivel, false);
+    r = resposta(); await api()({ method: 'GET', query: {} }, r);
+    assert.strictEqual(r.body.disponivel, true, 'desligar o do treino não desliga o da busca');
+    delete process.env.APP_TREINO_URL;
+    global.fetch = fetchOriginal;
+  });
   await teste('/api/app só aceita GET', () => {
     const r = resposta(); api()({ method: 'POST', query: {} }, r);
     assert.strictEqual(r.code, 405);

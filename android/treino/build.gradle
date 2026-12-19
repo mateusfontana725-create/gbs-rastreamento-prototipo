@@ -1,0 +1,78 @@
+plugins {
+  id 'com.android.application'
+}
+
+// Aplicativo do Treinamento de cães: abre a página treino-caes.html do servidor (o mesmo do painel) numa WebView.
+// GBS_ORIGEM fixa o servidor (ex.: https://rastreamento-sar.vercel.app). Vazio: o aplicativo pergunta o endereço na primeira vez.
+def origem = (findProperty('gbsOrigem') ?: System.getenv('GBS_ORIGEM') ?: '').toString().trim().replaceAll('/+$', '')
+def versaoCodigo = (findProperty('versaoCodigo') ?: System.getenv('VERSAO_CODIGO') ?: '1').toString().toInteger()
+// Mesma assinatura do aplicativo da busca (os quatro valores); sem eles, a chave de teste.
+def assinatura = ['ANDROID_KEYSTORE_ARQUIVO', 'ANDROID_KEYSTORE_SENHA', 'ANDROID_CHAVE_ALIAS', 'ANDROID_CHAVE_SENHA']
+    .every { System.getenv(it) } ? System.getenv('ANDROID_KEYSTORE_ARQUIVO') : null
+
+android {
+  namespace 'br.gbs.treinocaes'
+  compileSdk 35
+
+  defaultConfig {
+    applicationId 'br.gbs.treinocaes'
+    minSdk 24
+    targetSdk 35
+    versionCode versaoCodigo
+    versionName "1.0.${versaoCodigo}"
+    buildConfigField 'String', 'ORIGEM', "\"${origem}\""
+  }
+
+  buildFeatures {
+    buildConfig true
+  }
+
+  signingConfigs {
+    if (assinatura) {
+      oficial {
+        storeFile file(assinatura)
+        storePassword System.getenv('ANDROID_KEYSTORE_SENHA')
+        keyAlias System.getenv('ANDROID_CHAVE_ALIAS')
+        keyPassword System.getenv('ANDROID_CHAVE_SENHA')
+      }
+    }
+  }
+
+  buildTypes {
+    release {
+      minifyEnabled true
+      shrinkResources true
+      proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+      signingConfig assinatura ? signingConfigs.oficial : signingConfigs.debug
+    }
+  }
+
+  compileOptions {
+    sourceCompatibility JavaVersion.VERSION_17
+    targetCompatibility JavaVersion.VERSION_17
+  }
+
+  testOptions {
+    unitTests.returnDefaultValues = true
+  }
+
+  lint {
+    abortOnError true
+    checkReleaseBuilds true
+    disable 'GradleDependency', 'NewerVersionAvailable', 'OldTargetApi', 'SetTextI18n', 'ObsoleteSdkInt'
+  }
+}
+
+// Ícone: o brasão do CBMPR (public/img), como no aplicativo da busca.
+def pastaBrasao = file("${buildDir}/generated/brasao/res")
+tasks.register('copiarBrasao', Copy) {
+  from file("${rootDir}/../public/img/brasao-cbmpr.png")
+  into file("${pastaBrasao}/mipmap-nodpi")
+  rename { 'ic_brasao.png' }
+}
+android.sourceSets.main.res.srcDir pastaBrasao
+tasks.matching { (it.name.startsWith('map') || it.name.startsWith('merge') || it.name.startsWith('generate')) && it.name.endsWith('Resources') || it.name.endsWith('SourceSetPaths') }.configureEach { dependsOn 'copiarBrasao' }
+
+dependencies {
+  testImplementation 'junit:junit:4.13.2'
+}

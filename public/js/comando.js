@@ -557,6 +557,9 @@
       }
     });
 
+    // espera os outros scripts da página (perfil-funcoes.js, perfis-acesso.js…): o perfil de funções tem de ser
+    // aplicado já no primeiro desenho, mesmo quando a sessão guardada responde antes de a página terminar de carregar
+    if (document.readyState === 'loading') await new Promise(function (ok) { document.addEventListener('DOMContentLoaded', ok, { once: true }); });
     try {
       var r = await C.cliente.auth.getSession();
       var sessao = r.data && r.data.session;
@@ -600,13 +603,9 @@
     if (window.Tutorial) window.Tutorial.definirUsuario(usuario);
     var resp;
     try {
-      // perfil de funções (migração 088); sem a migração, lê como antes (perfil completo)
-      try {
-        resp = await C.consultar(C.cliente.from('responsaveis').select('nome,admin,ativo,perfil_funcoes,funcoes_ocultas').eq('user_id', usuario.id).maybeSingle());
-      } catch (e0) {
-        if (e0 && e0.rede) throw e0;
-        resp = await C.consultar(C.cliente.from('responsaveis').select('nome,admin,ativo').eq('user_id', usuario.id).maybeSingle());
-      }
+      // perfil de funções (088) e perfil criado pelo administrador (090); sem as migrações, lê como antes (completo)
+      resp = window.PerfilFuncoes ? await window.PerfilFuncoes.carregarResponsavel(C, usuario.id)
+        : await C.consultar(C.cliente.from('responsaveis').select('nome,admin,ativo').eq('user_id', usuario.id).maybeSingle());
     } catch (e) {
       mostrarTela('login');
       erroLogin(e.message);
@@ -926,9 +925,15 @@
     aplicarVista();
   }
 
-  // Vista da tela inicial: "dashboard" (painel de estatísticas) ou "lista" (operações). Fica salva neste navegador.
+  // Vista da tela inicial: "perfis" (Perfis e permissões, só administrador), "dashboard" (estatísticas) ou "lista"
+  // (operações). Fica salva neste navegador. Dashboard geral escondido pelo perfil de funções: abre a lista.
   function vistaAtual() {
-    try { return localStorage.getItem('gbs.vista') === 'lista' ? 'lista' : 'dashboard'; } catch (e) { return 'dashboard'; }
+    var v;
+    try { v = localStorage.getItem('gbs.vista'); } catch (e) { v = null; }
+    var admin = est.responsavel && est.responsavel.admin;
+    if (v === 'perfis' && admin) return 'perfis';
+    var semDash = window.PerfilFuncoes && !window.PerfilFuncoes.ve(est.responsavel, 'dashboard-geral');
+    return v === 'lista' || semDash ? 'lista' : 'dashboard';
   }
 
   function setVista(nome) {
@@ -937,12 +942,19 @@
   }
 
   function aplicarVista() {
-    var dash = vistaAtual() === 'dashboard';
-    $('vista-dashboard').hidden = !dash;
-    $('vista-lista').hidden = dash;
-    $('vista-btn-dashboard').setAttribute('aria-selected', String(dash));
-    $('vista-btn-lista').setAttribute('aria-selected', String(!dash));
-    if (dash) {
+    var v = vistaAtual();
+    $('vista-btn-perfis').hidden = !(est.responsavel && est.responsavel.admin);
+    $('vista-perfis').hidden = v !== 'perfis';
+    $('vista-dashboard').hidden = v !== 'dashboard';
+    $('vista-lista').hidden = v !== 'lista';
+    $('vista-btn-perfis').setAttribute('aria-selected', String(v === 'perfis'));
+    $('vista-btn-dashboard').setAttribute('aria-selected', String(v === 'dashboard'));
+    $('vista-btn-lista').setAttribute('aria-selected', String(v === 'lista'));
+    if (v === 'perfis') {
+      if (window.PerfisAcesso) window.PerfisAcesso.montar($('perfis-corpo'));
+      else $('perfis-corpo').textContent = 'Não foi possível abrir agora. Recarregue a página.';
+    }
+    else if (v === 'dashboard') {
       if (window.Dashboard) window.Dashboard.geral($('estudos-geral-corpo'));
     } else {
       carregarListaOperacoes();
@@ -12118,7 +12130,7 @@
             r.admin ? UI.el('span', { classe: 'selo selo-responsavel', texto: 'Administrador' }) : null,
             r.ativo ? null : UI.el('span', { classe: 'selo selo-perigo', texto: 'Desativado' }),
             r.eu ? UI.el('span', { classe: 'selo selo-neutro', texto: 'Você' }) : null,
-            !r.admin && r.perfil_funcoes && r.perfil_funcoes !== 'completo' && window.PerfilFuncoes
+            !r.admin && (r.perfil_id || (r.perfil_funcoes && r.perfil_funcoes !== 'completo')) && window.PerfilFuncoes
               ? UI.el('span', { classe: 'selo selo-neutro', title: 'Funções visíveis no painel', texto: 'Vê: ' + window.PerfilFuncoes.nomePerfil(r) }) : null,
           ]),
           UI.el('span', { texto: (r.email || '') + ' · último acesso: ' + (r.ultimo_acesso ? C.hora(r.ultimo_acesso, false) : 'nunca entrou') }),
@@ -12135,10 +12147,16 @@
   function editarFuncoesVisiveis(r) {
     if (!window.PerfilFuncoes) return;
     if (r.perfil_funcoes === undefined) { UI.aviso('Para escolher as funções visíveis, rode a migração 088 no Supabase.', 'erro', 8000); return; }
-    window.PerfilFuncoes.abrirEditor(r, async function (perfil, ocultas) {
-      renderizarResponsaveis(await C.rpc('admin_definir_funcoes', { p_user: r.user_id, p_perfil: perfil, p_ocultas: ocultas }));
-      UI.aviso('Funções visíveis de ' + r.nome + ' salvas. Valem na próxima vez que a pessoa abrir o painel.', 'ok', 6000);
-    });
+    var abrir = function (criados) {
+      window.PerfilFuncoes.abrirEditor(r, async function (perfil, ocultas, perfilId) {
+        renderizarResponsaveis(perfilId
+          ? await C.rpc('admin_definir_perfil_acesso', { p_user: r.user_id, p_perfil: perfilId })
+          : await C.rpc('admin_definir_funcoes', { p_user: r.user_id, p_perfil: perfil, p_ocultas: ocultas }));
+        UI.aviso('Funções visíveis de ' + r.nome + ' salvas. Valem na próxima vez que a pessoa abrir o painel.', 'ok', 6000);
+      }, criados);
+    };
+    // perfis criados na tela Perfis e permissões (migração 090); sem ela, só os perfis prontos
+    C.rpc('admin_listar_perfis_acesso', {}).then(abrir, function () { abrir([]); });
   }
 
   function alterarAdmin(r) {

@@ -12,7 +12,7 @@ function teste(nome, fn) { try { fn(); console.log('  OK  ' + nome); } catch (e)
 teste('número no formato 1.2.3', () => assert.ok(/^\d+\.\d+\.\d+$/.test(V.numero), V.numero));
 teste('versao.json tem o mesmo número', () => assert.strictEqual(JSON.parse(fs.readFileSync(path.join(raiz, 'versao.json'), 'utf8')).versao, V.numero));
 teste('o <meta name="gbs-versao"> das páginas tem o mesmo número', () => {
-  ['comando.html', 'participante.html'].forEach((p) => {
+  ['comando.html', 'participante.html', 'treino-caes.html'].forEach((p) => {
     const m = /<meta name="gbs-versao" content="([^"]+)">/.exec(fs.readFileSync(path.join(raiz, p), 'utf8'));
     assert.ok(m && m[1] === V.numero, p + ': ' + (m && m[1]));
   });

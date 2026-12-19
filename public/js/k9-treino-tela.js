@@ -4,7 +4,9 @@
  *   Locais, Agenda (calendário e meta semanal), Exames (simulados básico e avançado) e Formação (cursos e competências).
  *   Os registros são do próprio responsável (k9_registros, migração 089) e não dependem de uma operação aberta.
  *   Regras e cálculos: public/js/k9-treino.js. É material de apoio ao treino: não é avaliação nem certificação oficial.
- *   API: window.K9Tela = { abrir() }
+ *   Também abre fora do painel: página treino-caes.html (aplicativo Android do treino, android/treino), com
+ *   abrir({ dentro: elemento, sair: fn }). No painel, o botão "Aplicativo (APK)" baixa o aplicativo (/api/app?app=treino).
+ *   API: window.K9Tela = { abrir(opcoes), naApp(), janelaApk() }
  * ===================================================================== */
 (function () {
   'use strict';
@@ -14,7 +16,7 @@
 
   var ABAS = [['inicio', 'Início'], ['caes', 'Cães'], ['condutores', 'Condutores'], ['binomios', 'Binômios'], ['treino', 'Treino'], ['fases', 'Fases'],
     ['locais', 'Locais'], ['agenda', 'Agenda'], ['exames', 'Exames'], ['formacao', 'Formação']];
-  var est = { regs: [], aba: 'inicio', carregado: false, fechar: null, raiz: null, mes: null, diaSel: '', busca: '', filtroAmb: '', filtroDif: '', trilha: 'hrd', exameVer: null };
+  var est = { regs: [], aba: 'inicio', carregado: false, fechar: null, raiz: null, opcoes: {}, mes: null, diaSel: '', busca: '', filtroAmb: '', filtroDif: '', trilha: 'hrd', exameVer: null };
 
   /* ---------- Dados ----------------------------------------------------- */
   var NORMAL = { cao: K.normalizarCao, condutor: K.normalizarCondutor, binomio: K.normalizarBinomio, sessao: K.normalizarSessao, local: K.normalizarLocal,
@@ -454,6 +456,14 @@
     if (!sess.length) { UI.aviso('Nenhuma sessão para exportar.', 'aviso'); return; }
     var blob = new Blob([K.csvSessoes(sess)], { type: 'text/csv;charset=utf-8' });
     var nome = 'treino-caes-' + K.hojeIso() + '.csv';
+    if (window.GBSTreinoNativo && window.GBSTreinoNativo.salvarArquivo) {   // aplicativo do treino: salva em Downloads
+      try {
+        var b64 = btoa(unescape(encodeURIComponent(K.csvSessoes(sess))));
+        var res = String(window.GBSTreinoNativo.salvarArquivo(nome, b64, 'text/csv;charset=utf-8'));
+        UI.aviso(/^ok:/.test(res) ? 'Planilha salva em Downloads/GBS Treino: ' + res.slice(3) + '.' : 'Não foi possível salvar a planilha.', /^ok:/.test(res) ? 'ok' : 'erro');
+      } catch (e) { UI.aviso('Não foi possível salvar a planilha.', 'erro'); }
+      return;
+    }
     try { var r = window.Arquivos ? await window.Arquivos.salvar(nome, blob) : null; UI.aviso(r && window.Arquivos.textoSalvo ? window.Arquivos.textoSalvo(r) : 'Planilha gerada.', 'ok'); } catch (e) { UI.aviso('Não foi possível salvar a planilha.', 'erro'); }
   }
   function abaTreino() {
@@ -739,26 +749,75 @@
     var raiz = est.raiz;
     var rolagem = raiz.querySelector('.k9-conteudo') ? raiz.querySelector('.k9-conteudo').scrollTop : 0;
     raiz.textContent = '';
-    raiz.appendChild(el('h2', { id: 'modal-titulo', classe: 'titulo-com-dica', texto: 'Treinamento de cães (binômios)' }, [UI.dica('Cadastro de cães e condutores, diário de treino com checklist, protocolos de 20 fases, locais, agenda, exames simulados e formação. Os registros são seus e não dependem de uma operação aberta.')]));
+    raiz.appendChild(el('div', { classe: 'k9-topo' }, [
+      el('h2', { id: est.opcoes.dentro ? 'k9-titulo' : 'modal-titulo', classe: 'titulo-com-dica', texto: 'Treinamento de cães (binômios)' }, [UI.dica('Cadastro de cães e condutores, diário de treino com checklist, protocolos de 20 fases, locais, agenda, exames simulados e formação. Os registros são seus e não dependem de uma operação aberta.')]),
+      naApp() ? null : el('button', { classe: 'btn btn-pequeno', type: 'button', id: 'k9-baixar-apk', texto: '📱 Aplicativo (APK)', title: 'Baixar o aplicativo Android do Treinamento de cães', onclick: janelaApk }),
+    ]));
     raiz.appendChild(el('div', { classe: 'k9-abas', role: 'tablist' }, ABAS.map(function (a) {
       return el('button', { type: 'button', role: 'tab', classe: 'btn btn-pequeno' + (est.aba === a[0] ? ' btn-ativo' : ''), 'aria-selected': String(est.aba === a[0]), texto: a[1], onclick: function () { est.aba = a[0]; desenhar(); } });
     })));
     var c = el('div', { classe: 'k9-conteudo' }, [CORPO[est.aba]()]);
     raiz.appendChild(c);
     c.scrollTop = rolagem;
-    raiz.appendChild(UI.rodape([btn('Fechar', function () { if (est.fechar) est.fechar(); }, 'btn btn-escuro')]));
+    raiz.appendChild(rodapeTela());
   }
-  async function abrir() {
-    est.raiz = el('div', { classe: 'k9-tela' });
-    est.fechar = UI.abrirModal(est.raiz, { tamanho: 'largo', aoFechar: function () { est.raiz = null; est.fechar = null; } });
-    est.raiz.appendChild(el('h2', { id: 'modal-titulo', texto: 'Treinamento de cães (binômios)' }));
+  // Rodapé: no painel, "Fechar" (janela); na página própria/aplicativo, "Sair" da conta (quando a página dá).
+  function rodapeTela() {
+    if (est.opcoes.dentro) return est.opcoes.sair ? UI.rodape([btn('Sair da conta', est.opcoes.sair, 'btn')]) : el('div');
+    return UI.rodape([btn('Fechar', function () { if (est.fechar) est.fechar(); }, 'btn btn-escuro')]);
+  }
+
+  /* ---------- Aplicativo Android (APK) ----------------------------------- */
+  // Dentro do aplicativo do treino (android/treino) não aparece o botão de baixar.
+  function naApp() { return /GBSTreino\//.test(navigator.userAgent || '') || !!window.GBSTreinoNativo; }
+  async function janelaApk() {
+    var origem = location.origin;
+    var linkApk = origem + '/api/app?app=treino&baixar=1', linkPagina = origem + '/treino-caes.html';
+    var estado = el('p', { classe: 'muted', texto: 'Conferindo se o aplicativo está publicado…' });
+    var baixar = el('a', { classe: 'btn btn-primario', id: 'k9-apk-baixar', href: linkApk, rel: 'noopener', texto: '⬇ Baixar o APK', hidden: true });
+    var qr = el('div', { classe: 'k9-apk-qr', 'aria-label': 'QR Code para baixar no celular' });
+    var fechar = UI.abrirModal(el('div', { classe: 'k9-apk' }, [
+      el('h2', { id: 'modal-titulo', texto: 'Aplicativo do Treinamento de cães' }),
+      texto('Aplicativo Android só do treino de cães: mesma conta e os mesmos registros daqui (cães, condutores, binômios, sessões, fases, agenda, exames e formação).'),
+      estado,
+      el('div', { classe: 'k9-apk-acoes' }, [baixar]),
+      qr,
+      el('ol', { classe: 'k9-apk-passos' }, [
+        el('li', { texto: 'No celular Android, toque em "Baixar o APK" (ou leia o QR Code com a câmera).' }),
+        el('li', { texto: 'Abra o arquivo baixado (gbs-treino-caes.apk). Se o Android pedir, permita instalar aplicativos desta origem.' }),
+        el('li', { texto: 'Abra o "GBS Treino de Cães" e entre com o mesmo e-mail e senha do painel.' }),
+      ]),
+      texto('Sem Android (iPhone, computador)? Use pelo navegador: ' + linkPagina, 'muted'),
+      UI.rodape([btn('Fechar', function () { fechar(); }, 'btn btn-escuro so-x')]),
+    ]), { empilhar: true });
+    var info = null;
+    try { var r = await fetch('/api/app?app=treino', { cache: 'no-store' }); info = r.ok ? await r.json() : null; } catch (e) { info = null; }
+    if (!info || !info.disponivel) {
+      estado.textContent = info ? 'O aplicativo do treino ainda não está disponível para download neste servidor.' : 'Não foi possível conferir agora (sem internet?). Tente de novo em instantes.';
+      return;
+    }
+    estado.textContent = 'Toque para baixar e instalar no celular.';
+    baixar.href = origem + (info.baixar || '/api/app?app=treino&baixar=1');
+    baixar.hidden = false;
+    if (window.qrcode) {
+      try { var q = window.qrcode(0, 'M'); q.addData(baixar.href); q.make(); qr.innerHTML = q.createSvgTag({ cellSize: 5, margin: 4, scalable: true, title: 'QR Code para baixar o aplicativo' }); } catch (e) { qr.textContent = ''; }
+    }
+  }
+
+  // opcoes.dentro: elemento da página onde a tela fica (sem janela); opcoes.sair: botão "Sair da conta".
+  async function abrir(opcoes) {
+    est.opcoes = opcoes || {};
+    est.raiz = el('div', { classe: 'k9-tela' + (est.opcoes.dentro ? ' k9-pagina' : '') });
+    if (est.opcoes.dentro) { est.opcoes.dentro.textContent = ''; est.opcoes.dentro.appendChild(est.raiz); est.fechar = null; }
+    else est.fechar = UI.abrirModal(est.raiz, { tamanho: 'largo', aoFechar: function () { est.raiz = null; est.fechar = null; } });
+    est.raiz.appendChild(el('h2', { id: est.opcoes.dentro ? 'k9-titulo' : 'modal-titulo', texto: 'Treinamento de cães (binômios)' }));
     est.raiz.appendChild(texto('Carregando…', 'muted'));
     try { await carregar(); } catch (e) {
-      if (est.raiz) { est.raiz.textContent = ''; est.raiz.appendChild(el('h2', { id: 'modal-titulo', texto: 'Treinamento de cães (binômios)' })); est.raiz.appendChild(el('p', { classe: 'erro-form', texto: erroTexto(e) })); est.raiz.appendChild(UI.rodape([btn('Fechar', function () { est.fechar && est.fechar(); }, 'btn btn-escuro')])); }
+      if (est.raiz) { est.raiz.textContent = ''; est.raiz.appendChild(el('h2', { id: est.opcoes.dentro ? 'k9-titulo' : 'modal-titulo', texto: 'Treinamento de cães (binômios)' })); est.raiz.appendChild(el('p', { classe: 'erro-form', texto: erroTexto(e) })); est.raiz.appendChild(rodapeTela()); }
       return;
     }
     if (est.raiz) montar();
   }
 
-  window.K9Tela = { abrir: abrir };
+  window.K9Tela = { abrir: abrir, naApp: naApp, janelaApk: janelaApk };
 })();

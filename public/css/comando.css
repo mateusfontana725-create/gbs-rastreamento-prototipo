@@ -3654,3 +3654,43 @@ html[data-tema="claro"] .k9-cartao, html[data-tema="claro"] .k9-numero, html[dat
 
 .vistas-linha { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 14px; }
 .vistas-linha .vistas { margin: 0; }
+
+/* ===== Perfis e permissões (perfis-acesso.js, migração 090) ===== */
+.pa-topo { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 6px; }
+.pa-topo h2 { margin: 0 0 4px; }
+.pa-topo-acoes { display: flex; gap: 8px; flex-wrap: wrap; }
+.pa-cartoes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+.pa-cartao { display: flex; flex-direction: column; gap: 6px; padding: 12px; border: 1px solid var(--borda, rgba(255,255,255,.12)); border-radius: 12px; background: var(--superficie-2, transparent); }
+.pa-cartao.pa-pronto { border-style: dashed; }
+.pa-cartao-topo { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+.pa-cartao-acoes { display: flex; gap: 6px; flex-wrap: wrap; margin-top: auto; }
+.pa-barra { height: 6px; border-radius: 999px; background: var(--borda, rgba(255,255,255,.12)); overflow: hidden; }
+.pa-barra i { display: block; height: 100%; background: var(--acento, #ffb020); }
+.pa-tabela-caixa { overflow-x: auto; max-width: 100%; margin-top: 8px; }
+.pa-tabela { border-collapse: collapse; width: 100%; font-size: 14px; }
+.pa-tabela th, .pa-tabela td { padding: 6px 8px; border-bottom: 1px solid var(--borda, rgba(255,255,255,.1)); text-align: left; vertical-align: middle; }
+.pa-tabela tr.inativo { opacity: .6; }
+.pa-quadro th.pa-col, .pa-quadro td.pa-col { text-align: center; min-width: 96px; }
+.pa-quadro thead th { position: sticky; top: 0; background: var(--superficie, #111); font-size: 12px; }
+.pa-quadro .pa-col-pronto { opacity: .7; }
+.pa-quadro .pa-grupo { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; opacity: .85; padding-top: 12px; }
+.pa-quadro td.pa-mudou { background: rgba(255, 176, 32, .16); }
+.pa-quadro input[type=checkbox] { width: 18px; height: 18px; cursor: pointer; }
+.pa-quadro-acoes { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+.pa-todas { font-size: 12px; margin-left: 6px; }
+.pa-modelos { display: flex; gap: 6px; flex-wrap: wrap; }
+.pa-contador { display: block; margin-bottom: 8px; }
+.pa-quem { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 2px 12px; max-height: 260px; overflow-y: auto; }
+
+/* ===== Treinamento de cães: página própria e aplicativo (treino-caes.html) ===== */
+.pagina-treino { min-height: 100vh; background: var(--fundo, #06080a); }
+.treino-app { max-width: 1100px; margin: 0 auto; padding: max(12px, env(safe-area-inset-top)) 12px max(16px, env(safe-area-inset-bottom)); }
+.k9-topo { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.k9-topo h2 { margin: 0; }
+.k9-pagina .k9-conteudo { max-height: none; overflow: visible; }
+.k9-apk-acoes { margin: 10px 0; }
+.k9-apk-qr { max-width: 200px; margin: 8px 0; background: #fff; border-radius: 8px; }
+.k9-apk-qr:empty { display: none; }
+.k9-apk-qr svg { display: block; width: 100%; height: auto; }
+.k9-apk-passos { padding-left: 20px; margin: 8px 0; }
+.k9-apk-passos li { margin: 4px 0; }

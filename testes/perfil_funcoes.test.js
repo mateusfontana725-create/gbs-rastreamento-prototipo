@@ -41,6 +41,32 @@ teste('só acompanhar mantém mensagens, dashboard, relatórios e IPO', () => {
 teste('personalizado usa a lista e ignora chave desconhecida', () => {
   assert.deepStrictEqual(P.ocultas({ perfil_funcoes: 'personalizado', funcoes_ocultas: ['sci', 'nao-existe'] }), ['sci']);
 });
+teste('só acompanhar não perde as funções que entraram no catálogo na 1.22.0', () => {
+  const o = P.ocultas({ perfil_funcoes: 'acompanhamento' });
+  ['nova-operacao', 'dashboard-geral', 'camadas', 'filtro-mapa', 'ferramentas', 'encerrar'].forEach((c) => assert.ok(o.indexOf(c) === -1, c));
+});
+teste('perfil criado (090) guarda o que aparece: função nova fica escondida', () => {
+  const r = { perfil_funcoes: 'completo', perfil_id: 'x', perfil_acesso: { id: 'x', nome: 'Só ver o mapa', funcoes: ['camadas', 'filtro-mapa', 'nao-existe'] } };
+  assert.deepStrictEqual(P.visiveis(r), ['camadas', 'filtro-mapa']);
+  assert.strictEqual(P.ocultas(r).length, P.CHAVES.length - 2);
+  assert.ok(P.ve(r, 'camadas') && !P.ve(r, 'treino-caes') && !P.ve(r, 'sci'));
+  assert.strictEqual(P.nomePerfil(r), 'Só ver o mapa');
+  // linha da lista do administrador (admin_listar_responsaveis)
+  assert.strictEqual(P.nomePerfil({ perfil_id: 'y', perfil_nome: 'Comunicação', perfil_lista: ['mensagens'] }), 'Comunicação');
+  // administrador continua vendo tudo
+  assert.deepStrictEqual(P.ocultas(Object.assign({ admin: true }, r)), []);
+});
+teste('modelos usam só chaves do catálogo e "Só ver o mapa" deixa só camadas e filtro', () => {
+  Object.keys(P.MODELOS).forEach((k) => P.MODELOS[k].funcoes.forEach((c) => assert.ok(P.CHAVES.indexOf(c) !== -1, k + ' → ' + c)));
+  assert.deepStrictEqual(P.MODELOS.mapa.funcoes, ['camadas', 'filtro-mapa']);
+  assert.strictEqual(P.MODELOS.tudo.funcoes.length, P.CHAVES.length);
+});
+teste('aba Perfis e permissões vem antes do Dashboard e a página do treino confere a função', () => {
+  assert.ok(html.indexOf('id="vista-btn-perfis"') !== -1 && html.indexOf('id="vista-btn-perfis"') < html.indexOf('id="vista-btn-dashboard"'));
+  assert.ok(/js\/perfis-acesso\.js/.test(html) && existe('vista-perfis') && existe('perfis-corpo'));
+  const pag = fs.readFileSync(path.join(__dirname, '..', 'public', 'js', 'treino-caes-pagina.js'), 'utf8');
+  assert.ok(/ve\(resp, 'treino-caes'\)/.test(pag));
+});
 teste('seção "Integrações" e o item Tutorial estão no menu', () => {
   assert.ok(/data-secao="integracoes"/.test(html) && existe('menu-integ-drone') && existe('btn-treino-caes') && existe('menu-tutorial'));
   assert.ok(/js\/perfil-funcoes\.js/.test(html) && /js\/tutorial\.js/.test(html));

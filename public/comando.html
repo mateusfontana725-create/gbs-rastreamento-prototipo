@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#06080a">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="gbs-versao" content="1.21.1">
+  <meta name="gbs-versao" content="1.22.0">
   <title>Rastreamento GBS — Comando</title>
   <link rel="icon" type="image/png" sizes="256x256" href="img/brasao-cbmpr.png">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
@@ -120,11 +120,15 @@
     <div class="conteudo">
       <div class="vistas-linha">
       <div class="vistas" role="tablist" aria-label="O que mostrar">
+        <button class="vista-botao" type="button" role="tab" id="vista-btn-perfis" data-vista="perfis" aria-selected="false" hidden title="Perfis de acesso e permissões das funções (só administrador)">⚿ Perfis e permissões</button>
         <button class="vista-botao" type="button" role="tab" id="vista-btn-dashboard" data-vista="dashboard" aria-selected="true">▦ Dashboard</button>
         <button class="vista-botao" type="button" role="tab" id="vista-btn-lista" data-vista="lista" aria-selected="false">☰ Operações</button>
       </div>
       <button class="btn btn-pequeno" type="button" id="btn-treino-caes" title="Aplicativo de treinamento de cães: cães, condutores, binômios, diário de treino, fases, locais, agenda, exames e formação. Não depende de operação.">🐕‍🦺 Treinamento de cães</button>
       </div>
+      <section class="cartao secao" id="vista-perfis" aria-label="Perfis e permissões" hidden>
+        <div id="perfis-corpo"></div>
+      </section>
       <section class="dash-caixa" id="vista-dashboard" aria-label="Dashboard">
         <div id="estudos-geral-corpo"></div>
       </section>
@@ -856,6 +860,7 @@
   <script src="js/observacoes-campo.js"></script>
   <script src="js/personalizar.js"></script>
   <script src="js/perfil-funcoes.js"></script>
+  <script src="js/perfis-acesso.js"></script>
   <script src="js/tutorial.js"></script>
   <script src="js/meteo-core.js"></script>
   <script src="js/meteo-mapa.js"></script>

@@ -48,6 +48,14 @@ Botão **Treinamento de cães** na tela de operações, fora de qualquer operaç
 - **Locais** (busca e filtros, visitas), **Agenda** (calendário do mês, compromissos e meta semanal em dias de treino), **Exames** simulados (básico em 3 níveis e avançado em 4 fases, com laudo para copiar; item obrigatório não aprovado reprova) e **Formação** (cursos e competências).
 - Os registros são do próprio responsável e não dependem de uma operação aberta (tabela `k9_registros`, só por `k9_listar`/`k9_salvar`/`k9_excluir`). Material de apoio ao treino: **não é avaliação nem certificação oficial**.
 - Testes: `node testes/k9_treino.test.js` e o bloco "Treinamento de cães" de `npm run test:banco`.
+- **Aplicativo Android do treino (1.22.0)**: botão **📱 Aplicativo (APK)** dentro da janela baixa o "GBS Treino de Cães" (`/api/app?app=treino&baixar=1`, com QR Code e passos de instalação). O aplicativo (`android/treino`, pacote `br.gbs.treinocaes`) é uma WebView da página própria `treino-caes.html` (login com a conta do painel; só entra quem tem a função `treino-caes` no perfil; planilha salva em Downloads/GBS Treino). Gerado pelo mesmo workflow `apk.yml` (Releases `app-treino-caes` e `app-treino-caes-testes`); `APP_TREINO_URL` troca o endereço ou `desligado` esconde o download. Sem Android, `treino-caes.html` funciona no navegador.
+
+### Perfis e permissões — migração 090, versão 1.22.0
+Aba **Perfis e permissões** na tela de operações, antes do Dashboard, só para o administrador (`public/js/perfis-acesso.js`):
+- **Perfis**: cria quantos quiser (nome, descrição, funções), começando de um modelo (Tudo, Nada, Só ver o mapa, Só acompanhar, Busca); duplica os prontos (Completo, Busca, Só acompanhar); excluir passa quem usava para outro perfil.
+- **Quem usa cada perfil**: um seletor por responsável (troca na hora). **Quadro de permissões**: funções × perfis, marca vários e salva de uma vez.
+- O perfil criado guarda as funções que **aparecem** (`perfis_acesso.funcoes`): função nova do painel fica escondida nele até o administrador marcar. `responsaveis.perfil_id` vale no lugar do perfil da 088. Administrador sempre vê tudo. É a tela que muda: o servidor continua conferindo cada ação.
+- RPCs: `admin_listar_perfis_acesso`, `admin_salvar_perfil_acesso`, `admin_excluir_perfil_acesso`, `admin_definir_perfil_acesso`, `admin_atribuir_perfil_acesso`.
 
 ### Estados mostrados no painel
 

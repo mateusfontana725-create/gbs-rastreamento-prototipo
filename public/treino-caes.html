@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="pt-BR" data-pagina="militar">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#06080a">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="gbs-versao" content="1.22.0">
+  <title>Treinamento de cães · GBS</title>
+  <link rel="icon" type="image/png" sizes="256x256" href="img/brasao-cbmpr.png">
+  <link rel="stylesheet" href="css/estilos.css">
+  <link rel="stylesheet" href="css/comando.css">
+  <script src="js/tema.js"></script>
+</head>
+<body class="pagina-treino">
+
+  <!-- Página própria do Treinamento de cães: aberta no navegador ou pelo aplicativo Android do treino (android/treino).
+       Mesma conta do painel; só para responsáveis cujo perfil mostra o Treinamento de cães (administrador sempre). -->
+  <section id="treino-login" class="tela-centro" hidden>
+    <form id="treino-form-login" class="cartao cartao-login" novalidate>
+      <div class="marca">
+        <img class="marca-icone marca-brasao" src="img/brasao-cbmpr.png" alt="Corpo de Bombeiros Militar do Paraná" width="44" height="44">
+        <div>
+          <h1>Treinamento de cães</h1>
+          <small>GBS · binômios</small>
+        </div>
+      </div>
+      <button class="versao-selo" type="button" data-versao></button>
+      <div class="grupo">
+        <label class="rotulo" for="treino-email">E-mail</label>
+        <input class="campo" id="treino-email" type="email" autocomplete="username" required>
+      </div>
+      <div class="grupo">
+        <label class="rotulo" for="treino-senha">Senha</label>
+        <input class="campo" id="treino-senha" type="password" autocomplete="current-password" required>
+      </div>
+      <button class="btn btn-primario btn-gigante" type="submit" id="treino-entrar">ENTRAR</button>
+      <p class="erro-form" id="treino-erro" role="alert" hidden></p>
+      <p class="ajuda">Use o mesmo e-mail e senha do painel dos responsáveis.</p>
+    </form>
+  </section>
+
+  <section id="treino-aviso" class="tela-centro" hidden>
+    <div class="cartao cartao-login">
+      <h1 class="titulo-aviso" id="treino-aviso-titulo">Sem acesso</h1>
+      <p id="treino-aviso-texto"></p>
+      <button class="btn btn-escuro btn-gigante" type="button" id="treino-aviso-sair">SAIR</button>
+    </div>
+  </section>
+
+  <main id="treino-app" class="treino-app" hidden></main>
+  <div id="avisos" aria-live="polite"></div>
+
+  <script src="/api/config"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" integrity="sha384-8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k" crossorigin="anonymous"></script>
+  <script src="js/comunicacao.js"></script>
+  <script src="js/interface.js"></script>
+  <script src="js/versao.js"></script>
+  <script src="js/coords.js"></script>
+  <script src="js/arquivos.js"></script>
+  <script src="js/perfil-funcoes.js"></script>
+  <script src="js/k9-treino.js"></script>
+  <script src="js/k9-treino-tela.js"></script>
+  <script src="js/treino-caes-pagina.js"></script>
+</body>
+</html>

@@ -9,12 +9,15 @@
 (function (raiz) {
   'use strict';
 
-  var NUMERO = '1.22.0';
+  var NUMERO = '1.22.1';
   var DATA = '2026-12-19';
   // Mais recente primeiro. Textos curtos, para quem usa (não para quem programa).
   var NOVIDADES = [
+    { versao: '1.22.1', data: '2026-12-19', itens: [
+      'Perfis e permissões mudou de lugar: saiu da tela de operações e agora fica em Menu › Configurações (o antigo "Responsáveis"), na aba "Perfis e permissões", ao lado da lista de responsáveis.',
+    ] },
     { versao: '1.22.0', data: '2026-12-19', itens: [
-      'Perfis e permissões: nova aba na tela de operações (antes do Dashboard), só para o administrador. Crie quantos perfis quiser (por exemplo "Só ver o mapa"), marque as funções que cada um vê, comece de um modelo, duplique os perfis prontos e escolha quem usa cada perfil. O quadro de permissões mostra todas as funções × todos os perfis para marcar e salvar de uma vez. Administrador continua vendo tudo.',
+      'Perfis e permissões (Menu › Configurações), só para o administrador: Crie quantos perfis quiser (por exemplo "Só ver o mapa"), marque as funções que cada um vê, comece de um modelo, duplique os perfis prontos e escolha quem usa cada perfil. O quadro de permissões mostra todas as funções × todos os perfis para marcar e salvar de uma vez. Administrador continua vendo tudo.',
       'Mais funções para escolher: criar operação, dashboard geral, camadas do mapa, filtro do mapa, menu Ferramentas inteiro e encerrar/excluir operação. Quem já usava "Só acompanhar" continua vendo o que via.',
       'Treinamento de cães como aplicativo Android: dentro do Treinamento de cães, o botão "Aplicativo (APK)" baixa e mostra como instalar o "GBS Treino de Cães" (também por QR Code). O aplicativo entra com a mesma conta e os mesmos registros, e a planilha vai para Downloads. Sem Android, a página treino-caes.html funciona no navegador.',
     ] },

@@ -296,7 +296,10 @@
     });
     $('menu-topo-lista').addEventListener('click', function () { abrirMenuTopo(false); });
     // alternador: painel de estatísticas ou lista de operações
-    document.querySelectorAll('.vista-botao').forEach(function (b) {
+    document.querySelectorAll('[data-cfg]').forEach(function (b) {
+      b.addEventListener('click', function () { abaConfig(b.getAttribute('data-cfg')); });
+    });
+    document.querySelectorAll('.vista-botao[data-vista]').forEach(function (b) {
       b.addEventListener('click', function () { setVista(b.getAttribute('data-vista')); });
     });
     $('menu-diario').addEventListener('click', function () { fecharMenu(false); if (window.Relatorio && est.op) window.Relatorio.abrirDiario(est.op); });
@@ -925,13 +928,11 @@
     aplicarVista();
   }
 
-  // Vista da tela inicial: "perfis" (Perfis e permissões, só administrador), "dashboard" (estatísticas) ou "lista"
-  // (operações). Fica salva neste navegador. Dashboard geral escondido pelo perfil de funções: abre a lista.
+  // Vista da tela inicial: "dashboard" (painel de estatísticas) ou "lista" (operações). Fica salva neste navegador.
+  // Dashboard geral escondido pelo perfil de funções: abre a lista.
   function vistaAtual() {
     var v;
     try { v = localStorage.getItem('gbs.vista'); } catch (e) { v = null; }
-    var admin = est.responsavel && est.responsavel.admin;
-    if (v === 'perfis' && admin) return 'perfis';
     var semDash = window.PerfilFuncoes && !window.PerfilFuncoes.ve(est.responsavel, 'dashboard-geral');
     return v === 'lista' || semDash ? 'lista' : 'dashboard';
   }
@@ -942,22 +943,28 @@
   }
 
   function aplicarVista() {
-    var v = vistaAtual();
-    $('vista-btn-perfis').hidden = !(est.responsavel && est.responsavel.admin);
-    $('vista-perfis').hidden = v !== 'perfis';
-    $('vista-dashboard').hidden = v !== 'dashboard';
-    $('vista-lista').hidden = v !== 'lista';
-    $('vista-btn-perfis').setAttribute('aria-selected', String(v === 'perfis'));
-    $('vista-btn-dashboard').setAttribute('aria-selected', String(v === 'dashboard'));
-    $('vista-btn-lista').setAttribute('aria-selected', String(v === 'lista'));
-    if (v === 'perfis') {
-      if (window.PerfisAcesso) window.PerfisAcesso.montar($('perfis-corpo'));
-      else $('perfis-corpo').textContent = 'Não foi possível abrir agora. Recarregue a página.';
-    }
-    else if (v === 'dashboard') {
+    var dash = vistaAtual() === 'dashboard';
+    $('vista-dashboard').hidden = !dash;
+    $('vista-lista').hidden = dash;
+    $('vista-btn-dashboard').setAttribute('aria-selected', String(dash));
+    $('vista-btn-lista').setAttribute('aria-selected', String(!dash));
+    if (dash) {
       if (window.Dashboard) window.Dashboard.geral($('estudos-geral-corpo'));
     } else {
       carregarListaOperacoes();
+    }
+  }
+
+  // Configurações (Menu › Configurações, só administrador): abas Responsáveis e Perfis e permissões (perfis-acesso.js)
+  function abaConfig(nome) {
+    var perfis = nome === 'perfis';
+    $('cfg-responsaveis').hidden = perfis;
+    $('cfg-perfis').hidden = !perfis;
+    $('cfg-btn-responsaveis').setAttribute('aria-selected', String(!perfis));
+    $('cfg-btn-perfis').setAttribute('aria-selected', String(perfis));
+    if (perfis) {
+      if (window.PerfisAcesso) window.PerfisAcesso.montar($('perfis-corpo'));
+      else $('perfis-corpo').textContent = 'Não foi possível abrir agora. Recarregue a página.';
     }
   }
 
@@ -12062,7 +12069,8 @@
 
   async function mostrarResponsaveis() {
     mostrarTela('responsaveis');
-    document.title = 'Responsáveis — Painel GBS';
+    document.title = 'Configurações — Painel GBS';
+    abaConfig('responsaveis');
     await carregarResponsaveis();
   }
 

@@ -1,5 +1,5 @@
 /* =====================================================================
- * perfis-acesso.js — tela "Perfis e permissões" (tela de operações, aba antes do Dashboard; só administrador).
+ * perfis-acesso.js — tela "Perfis e permissões" (Menu › Configurações › aba Perfis e permissões; só administrador).
  *   Migração 090 (perfis_acesso): o administrador cria perfis (ex.: "Só ver o mapa"), marca as funções de cada um
  *   (catálogo em perfil-funcoes.js) e escolhe quem usa cada perfil. Também mostra os perfis prontos da 088
  *   (Completo, Busca, Só acompanhar), que não se editam mas podem ser duplicados.

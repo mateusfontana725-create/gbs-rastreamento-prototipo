@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#06080a">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="gbs-versao" content="1.22.0">
+  <meta name="gbs-versao" content="1.22.1">
   <title>Rastreamento GBS — Comando</title>
   <link rel="icon" type="image/png" sizes="256x256" href="img/brasao-cbmpr.png">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
@@ -110,7 +110,7 @@
           <span aria-hidden="true">☰</span> Menu
         </button>
         <div class="menu-topo-lista" id="menu-topo-lista" role="menu" hidden>
-          <a class="menu-topo-item" role="menuitem" href="#responsaveis" id="btn-responsaveis" hidden><span aria-hidden="true">◎</span> Responsáveis</a>
+          <a class="menu-topo-item" role="menuitem" href="#responsaveis" id="btn-responsaveis" hidden><span aria-hidden="true">⚙</span> Configurações</a>
           <button class="menu-topo-item" type="button" role="menuitem" id="btn-minha-conta"><span aria-hidden="true">◉</span> Minha conta</button>
           <button class="menu-topo-item menu-topo-versao" type="button" role="menuitem" data-versao>Versão</button>
           <button class="menu-topo-item menu-topo-sair" type="button" role="menuitem" data-acao="sair"><span aria-hidden="true">⏻</span> Sair</button>
@@ -120,15 +120,11 @@
     <div class="conteudo">
       <div class="vistas-linha">
       <div class="vistas" role="tablist" aria-label="O que mostrar">
-        <button class="vista-botao" type="button" role="tab" id="vista-btn-perfis" data-vista="perfis" aria-selected="false" hidden title="Perfis de acesso e permissões das funções (só administrador)">⚿ Perfis e permissões</button>
         <button class="vista-botao" type="button" role="tab" id="vista-btn-dashboard" data-vista="dashboard" aria-selected="true">▦ Dashboard</button>
         <button class="vista-botao" type="button" role="tab" id="vista-btn-lista" data-vista="lista" aria-selected="false">☰ Operações</button>
       </div>
       <button class="btn btn-pequeno" type="button" id="btn-treino-caes" title="Aplicativo de treinamento de cães: cães, condutores, binômios, diário de treino, fases, locais, agenda, exames e formação. Não depende de operação.">🐕‍🦺 Treinamento de cães</button>
       </div>
-      <section class="cartao secao" id="vista-perfis" aria-label="Perfis e permissões" hidden>
-        <div id="perfis-corpo"></div>
-      </section>
       <section class="dash-caixa" id="vista-dashboard" aria-label="Dashboard">
         <div id="estudos-geral-corpo"></div>
       </section>
@@ -164,11 +160,19 @@
       <a class="btn btn-barra btn-pequeno" href="#" title="Voltar para as operações" aria-label="Voltar para as operações">◀</a>
       <div class="marca">
         <img class="marca-icone marca-brasao" src="img/brasao-cbmpr.png" alt="Corpo de Bombeiros Militar do Paraná" width="44" height="44">
-        <div><h1>Responsáveis</h1><small>Quem pode acessar o painel</small></div>
+        <div><h1>Configurações</h1><small>Responsáveis, perfis e permissões</small></div>
       </div>
       <div class="barra-espaco"></div>
     </header>
     <div class="conteudo">
+      <div class="vistas" role="tablist" aria-label="Configurações">
+        <button class="vista-botao" type="button" role="tab" id="cfg-btn-responsaveis" data-cfg="responsaveis" aria-selected="true">◎ Responsáveis</button>
+        <button class="vista-botao" type="button" role="tab" id="cfg-btn-perfis" data-cfg="perfis" aria-selected="false">⚿ Perfis e permissões</button>
+      </div>
+      <section class="cartao secao" id="cfg-perfis" aria-label="Perfis e permissões" hidden>
+        <div id="perfis-corpo"></div>
+      </section>
+      <div id="cfg-responsaveis">
       <template id="tpl-form-resp">
       <form class="form-resp" novalidate>
         <h2 id="modal-titulo">Cadastrar responsável</h2>
@@ -235,6 +239,7 @@
         <p class="muted contagem" id="resp-contagem" aria-live="polite"></p>
         <ul class="lista-resp" id="lista-resp"></ul>
         <p class="muted" id="resp-vazio" hidden></p>
+      </div>
       </div>
     </div>
   </section>

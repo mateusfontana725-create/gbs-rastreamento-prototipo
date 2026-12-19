@@ -61,9 +61,12 @@ teste('modelos usam só chaves do catálogo e "Só ver o mapa" deixa só camadas
   assert.deepStrictEqual(P.MODELOS.mapa.funcoes, ['camadas', 'filtro-mapa']);
   assert.strictEqual(P.MODELOS.tudo.funcoes.length, P.CHAVES.length);
 });
-teste('aba Perfis e permissões vem antes do Dashboard e a página do treino confere a função', () => {
-  assert.ok(html.indexOf('id="vista-btn-perfis"') !== -1 && html.indexOf('id="vista-btn-perfis"') < html.indexOf('id="vista-btn-dashboard"'));
-  assert.ok(/js\/perfis-acesso\.js/.test(html) && existe('vista-perfis') && existe('perfis-corpo'));
+teste('Perfis e permissões fica em Menu › Configurações (tela dos responsáveis), não na tela de operações', () => {
+  assert.ok(/id="btn-responsaveis"[^>]*>[^<]*<span[^>]*>[^<]*<\/span> Configurações/.test(html));
+  const telaResp = html.slice(html.indexOf('id="tela-responsaveis"'), html.indexOf('id="tela-painel"'));
+  assert.ok(telaResp.indexOf('id="cfg-btn-perfis"') !== -1 && telaResp.indexOf('id="perfis-corpo"') !== -1);
+  assert.ok(html.indexOf('vista-btn-perfis') === -1);
+  assert.ok(/js\/perfis-acesso\.js/.test(html));
   const pag = fs.readFileSync(path.join(__dirname, '..', 'public', 'js', 'treino-caes-pagina.js'), 'utf8');
   assert.ok(/ve\(resp, 'treino-caes'\)/.test(pag));
 });

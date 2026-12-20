@@ -9,10 +9,13 @@
 (function (raiz) {
   'use strict';
 
-  var NUMERO = '1.22.1';
-  var DATA = '2026-12-19';
+  var NUMERO = '1.22.2';
+  var DATA = '2026-12-20';
   // Mais recente primeiro. Textos curtos, para quem usa (não para quem programa).
   var NOVIDADES = [
+    { versao: '1.22.2', data: '2026-12-20', itens: [
+      'Em Menu › Configurações, "Responsáveis" passou a se chamar "Usuários": aba Usuários, Cadastrar usuário, Usuários cadastrados.',
+    ] },
     { versao: '1.22.1', data: '2026-12-19', itens: [
       'Perfis e permissões mudou de lugar: saiu da tela de operações e agora fica em Menu › Configurações (o antigo "Responsáveis"), na aba "Perfis e permissões", ao lado da lista de responsáveis.',
     ] },

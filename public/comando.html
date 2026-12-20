@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#06080a">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="gbs-versao" content="1.22.1">
+  <meta name="gbs-versao" content="1.22.2">
   <title>Rastreamento GBS — Comando</title>
   <link rel="icon" type="image/png" sizes="256x256" href="img/brasao-cbmpr.png">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
@@ -160,13 +160,13 @@
       <a class="btn btn-barra btn-pequeno" href="#" title="Voltar para as operações" aria-label="Voltar para as operações">◀</a>
       <div class="marca">
         <img class="marca-icone marca-brasao" src="img/brasao-cbmpr.png" alt="Corpo de Bombeiros Militar do Paraná" width="44" height="44">
-        <div><h1>Configurações</h1><small>Responsáveis, perfis e permissões</small></div>
+        <div><h1>Configurações</h1><small>Usuários, perfis e permissões</small></div>
       </div>
       <div class="barra-espaco"></div>
     </header>
     <div class="conteudo">
       <div class="vistas" role="tablist" aria-label="Configurações">
-        <button class="vista-botao" type="button" role="tab" id="cfg-btn-responsaveis" data-cfg="responsaveis" aria-selected="true">◎ Responsáveis</button>
+        <button class="vista-botao" type="button" role="tab" id="cfg-btn-responsaveis" data-cfg="responsaveis" aria-selected="true">◎ Usuários</button>
         <button class="vista-botao" type="button" role="tab" id="cfg-btn-perfis" data-cfg="perfis" aria-selected="false">⚿ Perfis e permissões</button>
       </div>
       <section class="cartao secao" id="cfg-perfis" aria-label="Perfis e permissões" hidden>
@@ -175,7 +175,7 @@
       <div id="cfg-responsaveis">
       <template id="tpl-form-resp">
       <form class="form-resp" novalidate>
-        <h2 id="modal-titulo">Cadastrar responsável</h2>
+        <h2 id="modal-titulo">Cadastrar usuário</h2>
         <div class="grade-resp">
           <div class="grupo">
             <label class="rotulo" for="resp-nome">Nome / posto e graduação</label>
@@ -192,7 +192,7 @@
               <button class="btn" type="button" id="resp-gerar">Gerar</button>
             </div>
           </div>
-          <label class="linha-opcao"><input type="checkbox" id="resp-admin"> Também é administrador (pode cadastrar outros responsáveis)</label>
+          <label class="linha-opcao"><input type="checkbox" id="resp-admin"> Também é administrador (pode cadastrar outros usuários)</label>
         </div>
         <p class="erro-form" id="resp-erro" role="alert" hidden></p>
         <p class="ajuda">O login é criado na hora, sem e-mail de confirmação. Passe o endereço do painel, o e-mail e a senha provisória ao colega; ele pode trocar a senha em "Minha conta".</p>
@@ -222,17 +222,17 @@
 
       <div class="cartao secao">
         <div class="ops-topo">
-          <h2>Responsáveis cadastrados</h2>
+          <h2>Usuários cadastrados</h2>
           <!-- o cadastro abre num modal (comando.js: abrirCadastroResponsavel) -->
-          <button class="btn btn-primario" type="button" id="btn-novo-resp">+ Cadastrar responsável</button>
+          <button class="btn btn-primario" type="button" id="btn-novo-resp">+ Cadastrar usuário</button>
         </div>
-        <div class="filtros" role="search" aria-label="Filtrar responsáveis">
-          <input class="campo filtro-busca" id="resp-busca" type="search" placeholder="Buscar por nome ou e-mail" aria-label="Buscar responsável">
+        <div class="filtros" role="search" aria-label="Filtrar usuários">
+          <input class="campo filtro-busca" id="resp-busca" type="search" placeholder="Buscar por nome ou e-mail" aria-label="Buscar usuário">
           <select class="campo" id="resp-situacao" aria-label="Situação">
             <option value="">Todos</option><option value="ativos">Com acesso</option><option value="desativados">Desativados</option>
           </select>
           <select class="campo" id="resp-papel" aria-label="Papel">
-            <option value="">Todos os papéis</option><option value="admin">Administradores</option><option value="comuns">Responsáveis comuns</option>
+            <option value="">Todos os papéis</option><option value="admin">Administradores</option><option value="comuns">Usuários comuns</option>
           </select>
           <button class="btn btn-pequeno" type="button" id="resp-limpar">Limpar</button>
         </div>

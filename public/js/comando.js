@@ -11929,10 +11929,10 @@
     nome_invalido: 'Informe o nome (2 a 60 caracteres).',
     email_invalido: 'E-mail inválido.',
     senha_fraca: 'Senha fraca: use pelo menos 8 caracteres.',
-    ja_cadastrado: 'Este e-mail já está cadastrado como responsável.',
+    ja_cadastrado: 'Este e-mail já está cadastrado como usuário.',
     sem_permissao: 'Somente administradores podem fazer isso.',
     nao_autenticado: 'Sessão expirada. Entre novamente.',
-    responsavel_nao_encontrado: 'Responsável não encontrado.',
+    responsavel_nao_encontrado: 'Usuário não encontrado.',
     variaveis_de_ambiente_ausentes: 'Servidor sem a chave secreta do Supabase (variável SUPABASE_SECRET_KEY no Vercel).',
     falha_supabase: 'O Supabase recusou a operação. Tente de novo em instantes.',
     responsavel_com_registros: 'Esta pessoa tem operações, mensagens ou localizações de vítimas registradas, que não podem ser apagadas. Desative o acesso em vez de excluir.',
@@ -12052,7 +12052,7 @@
   async function decidirSolicitacao(s, aprovar) {
     var ok = await UI.confirmar({
       titulo: (aprovar ? 'Aprovar ' : 'Recusar ') + s.nome,
-      texto: aprovar ? s.nome + ' passará a acessar o painel como responsável comum (não administrador).'
+      texto: aprovar ? s.nome + ' passará a acessar o painel como usuário comum (não administrador).'
         : s.nome + ' não terá acesso ao painel. O pedido fica registrado como recusado.',
       ok: aprovar ? 'Aprovar' : 'Recusar',
       perigo: !aprovar,
@@ -12111,12 +12111,12 @@
     var todos = est.listaResp || [];
     var lista = filtrarResponsaveis(todos);
     ul.innerHTML = '';
-    var vazio = !todos.length ? 'Nenhum responsável cadastrado.' : !lista.length ? 'Nenhum responsável com esses filtros.' : '';
+    var vazio = !todos.length ? 'Nenhum usuário cadastrado.' : !lista.length ? 'Nenhum usuário com esses filtros.' : '';
     $('resp-vazio').textContent = vazio;
     $('resp-vazio').hidden = !vazio;
     $('resp-contagem').textContent = !todos.length ? '' : lista.length === todos.length
-      ? todos.length + (todos.length === 1 ? ' responsável' : ' responsáveis')
-      : lista.length + ' de ' + todos.length + ' responsáveis';
+      ? todos.length + (todos.length === 1 ? ' usuário' : ' usuários')
+      : lista.length + ' de ' + todos.length + ' usuários';
     lista.forEach(function (r) {
       var funcoes = [];
       if (!r.eu) {
@@ -12128,7 +12128,7 @@
       // Desativar e excluir ficam juntos, no fim do menu
       if (!r.eu) {
         funcoes.push({ texto: r.ativo ? 'Desativar acesso' : 'Reativar acesso', perigo: r.ativo, acao: function () { alterarAtivo(r); } });
-        funcoes.push({ texto: 'Excluir responsável', perigo: true, acao: function () { excluirResponsavel(r); } });
+        funcoes.push({ texto: 'Excluir usuário', perigo: true, acao: function () { excluirResponsavel(r); } });
       }
       var acoes = UI.el('div', { classe: 'op-acoes' }, [menuLinha(funcoes)]);
       var li = UI.el('li', { classe: (r.ativo ? '' : 'inativo ') + 'clicavel', tabindex: '0' }, [
@@ -12189,11 +12189,11 @@
     }
     if (!r.admin) acoes.push(acao('Funções visíveis', function () { editarFuncoesVisiveis(r); }));
     acoes.push(acao('Renomear', function () { renomearResponsavel(r); }));
-    if (!r.eu) acoes.push(acao('Excluir responsável', function () { excluirResponsavel(r); }, 'btn-perigo'));
+    if (!r.eu) acoes.push(acao('Excluir usuário', function () { excluirResponsavel(r); }, 'btn-perigo'));
     fechar = UI.abrirModal(UI.el('div', { classe: 'detalhe-resp' }, [
       UI.el('h2', { id: 'modal-titulo', texto: r.nome }),
       UI.el('p', { classe: 'muted', texto: r.email || '' }),
-      UI.el('p', { classe: 'ajuda', texto: (r.admin ? 'Administrador' : 'Responsável') + (r.ativo ? '' : ' · acesso desativado') +
+      UI.el('p', { classe: 'ajuda', texto: (r.admin ? 'Administrador' : 'Usuário') + (r.ativo ? '' : ' · acesso desativado') +
         (window.PerfilFuncoes ? ' · funções: ' + window.PerfilFuncoes.nomePerfil(r) : '') +
         ' · último acesso: ' + (r.ultimo_acesso ? C.hora(r.ultimo_acesso, false) : 'nunca entrou') }),
       UI.el('div', { classe: 'modal-acoes' }, acoes.concat([UI.el('button', { classe: 'btn', type: 'button', texto: 'Fechar', onclick: function () { fechar(); } })])),
@@ -12269,7 +12269,7 @@
     try {
       await chamarApiResponsaveis({ acao: 'excluir', user_id: r.user_id });
       renderizarResponsaveis(await C.rpc('admin_listar_responsaveis'));
-      UI.aviso('Responsável excluído.', 'ok');
+      UI.aviso('Usuário excluído.', 'ok');
     } catch (e) {
       UI.aviso(e.message, 'erro', 8000);
     }

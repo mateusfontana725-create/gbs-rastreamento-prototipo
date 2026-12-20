@@ -69,7 +69,7 @@
     c.appendChild(el('div', { classe: 'pa-topo' }, [
       el('div', null, [
         el('h2', { classe: 'titulo-com-dica', texto: 'Perfis e permissões' }, [UI.dica('Crie perfis com as funções que cada pessoa vê no painel (ex.: só ver o mapa) e escolha quem usa cada um. Administrador sempre vê tudo. É a tela que muda: o servidor continua conferindo cada ação de cada pessoa.')]),
-        el('p', { classe: 'muted', texto: contar(est.perfis.length, 'perfil criado', 'perfis criados') + ' · ' + contar(est.pessoas.filter(function (r) { return !r.admin; }).length, 'responsável', 'responsáveis') + ' sem ser administrador' }),
+        el('p', { classe: 'muted', texto: contar(est.perfis.length, 'perfil criado', 'perfis criados') + ' · ' + contar(est.pessoas.filter(function (r) { return !r.admin; }).length, 'usuário', 'usuários') + ' sem ser administrador' }),
       ]),
       el('div', { classe: 'pa-topo-acoes' }, [
         botao('Atualizar', function () { montar(); }, 'btn btn-pequeno'),
@@ -77,7 +77,7 @@
       ]),
     ]));
     if (est.semMigracao) {
-      c.appendChild(el('p', { classe: 'nota', texto: 'Para criar perfis, rode a migração 090 no Supabase. Enquanto isso, use Responsáveis › pessoa › Funções visíveis (perfis prontos).' }));
+      c.appendChild(el('p', { classe: 'nota', texto: 'Para criar perfis, rode a migração 090 no Supabase. Enquanto isso, use Usuários › pessoa › Funções visíveis (perfis prontos).' }));
     }
     c.appendChild(secaoPerfis());
     c.appendChild(secaoPessoas());
@@ -151,8 +151,8 @@
     busca.addEventListener('input', function () { est.filtro = busca.value; linhas(); });
     linhas();
     return UI.secao('Quem usa cada perfil', [busca, el('div', { classe: 'pa-tabela-caixa' }, [el('table', { classe: 'pa-tabela' }, [
-      el('thead', null, [el('tr', null, [el('th', { texto: 'Responsável' }), el('th', { texto: 'Perfil' })])]), corpo])])],
-    { dica: 'Muda na hora; vale na próxima vez que a pessoa abrir o painel. "Personalizado (só desta pessoa)" é ajustado em Responsáveis › pessoa › Funções visíveis.' });
+      el('thead', null, [el('tr', null, [el('th', { texto: 'Usuário' }), el('th', { texto: 'Perfil' })])]), corpo])])],
+    { dica: 'Muda na hora; vale na próxima vez que a pessoa abrir o painel. "Personalizado (só desta pessoa)" é ajustado em Usuários › pessoa › Funções visíveis.' });
   }
   async function trocarPerfil(r, valor, sel) {
     sel.disabled = true;
@@ -304,7 +304,7 @@
       c.addEventListener('change', function () { escolhidos[r.user_id] = c.checked; });
       var atual = r.perfil_id ? (r.perfil_nome || 'perfil criado') : P.nomePerfil(r);
       return el('label', { classe: 'pf-funcao', for: 'pa-q-' + r.user_id }, [c, el('span', { texto: r.nome + (r.ativo ? '' : ' (desativado)') }), el('small', { classe: 'muted', texto: ' · hoje: ' + atual })]);
-    }) : [el('p', { classe: 'muted', texto: 'Nenhum responsável sem ser administrador.' })]);
+    }) : [el('p', { classe: 'muted', texto: 'Nenhum usuário sem ser administrador.' })]);
     var erro = el('p', { classe: 'erro-form', hidden: true });
     var btnSalvar = el('button', { classe: 'btn btn-escuro', type: 'button', id: 'pa-salvar', texto: novo ? 'Criar perfil' : 'Salvar' });
     var fechar = UI.abrirModal(el('div', { classe: 'pa-editor' }, [

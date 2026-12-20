@@ -51,7 +51,7 @@ Botão **Treinamento de cães** na tela de operações, fora de qualquer operaç
 - **Aplicativo Android do treino (1.22.0)**: botão **📱 Aplicativo (APK)** dentro da janela baixa o "GBS Treino de Cães" (`/api/app?app=treino&baixar=1`, com QR Code e passos de instalação). O aplicativo (`android/treino`, pacote `br.gbs.treinocaes`) é uma WebView da página própria `treino-caes.html` (login com a conta do painel; só entra quem tem a função `treino-caes` no perfil; planilha salva em Downloads/GBS Treino). Gerado pelo mesmo workflow `apk.yml` (Releases `app-treino-caes` e `app-treino-caes-testes`); `APP_TREINO_URL` troca o endereço ou `desligado` esconde o download. Sem Android, `treino-caes.html` funciona no navegador.
 
 ### Perfis e permissões — migração 090, versão 1.22.0
-Menu › **Configurações** (antiga tela Responsáveis, só administrador) › aba **Perfis e permissões** (`public/js/perfis-acesso.js`):
+Menu › **Configurações** (abas Usuários — cadastro, antiga tela Responsáveis — e Perfis e permissões; só administrador) › aba **Perfis e permissões** (`public/js/perfis-acesso.js`):
 - **Perfis**: cria quantos quiser (nome, descrição, funções), começando de um modelo (Tudo, Nada, Só ver o mapa, Só acompanhar, Busca); duplica os prontos (Completo, Busca, Só acompanhar); excluir passa quem usava para outro perfil.
 - **Quem usa cada perfil**: um seletor por responsável (troca na hora). **Quadro de permissões**: funções × perfis, marca vários e salva de uma vez.
 - O perfil criado guarda as funções que **aparecem** (`perfis_acesso.funcoes`): função nova do painel fica escondida nele até o administrador marcar. `responsaveis.perfil_id` vale no lugar do perfil da 088. Administrador sempre vê tudo. É a tela que muda: o servidor continua conferindo cada ação.

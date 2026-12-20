@@ -9,10 +9,13 @@
 (function (raiz) {
   'use strict';
 
-  var NUMERO = '1.22.2';
+  var NUMERO = '1.22.3';
   var DATA = '2026-12-20';
   // Mais recente primeiro. Textos curtos, para quem usa (não para quem programa).
   var NOVIDADES = [
+    { versao: '1.22.3', data: '2026-12-20', itens: [
+      'Perfis e permissões: os perfis prontos agora são só dois, Administrador (vê tudo: todas as operações e as Configurações) e Responsável (todas as funções, só nas operações que criou ou para as quais foi adicionado). No perfil de cada usuário dá para escolher Administrador direto. Os perfis antigos (Busca, Só acompanhar) só aparecem para quem ainda os usa.',
+    ] },
     { versao: '1.22.2', data: '2026-12-20', itens: [
       'Em Menu › Configurações, "Responsáveis" passou a se chamar "Usuários": aba Usuários, Cadastrar usuário, Usuários cadastrados.',
     ] },

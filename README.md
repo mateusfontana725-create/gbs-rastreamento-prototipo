@@ -52,7 +52,7 @@ Botão **Treinamento de cães** na tela de operações, fora de qualquer operaç
 
 ### Perfis e permissões — migração 090, versão 1.22.0
 Menu › **Configurações** (abas Usuários — cadastro, antiga tela Responsáveis — e Perfis e permissões; só administrador) › aba **Perfis e permissões** (`public/js/perfis-acesso.js`):
-- **Perfis**: cria quantos quiser (nome, descrição, funções), começando de um modelo (Tudo, Nada, Só ver o mapa, Só acompanhar, Busca); duplica os prontos (Completo, Busca, Só acompanhar); excluir passa quem usava para outro perfil.
+- **Perfis**: cria quantos quiser (nome, descrição, funções), começando de um modelo (Tudo, Nada, Só ver o mapa, Só acompanhar, Busca); prontos: Administrador (vê tudo) e Responsável (todas as funções, só nas operações dele; Busca e Só acompanhar só aparecem para quem ainda os usa); excluir passa quem usava para outro perfil.
 - **Quem usa cada perfil**: um seletor por responsável (troca na hora). **Quadro de permissões**: funções × perfis, marca vários e salva de uma vez.
 - O perfil criado guarda as funções que **aparecem** (`perfis_acesso.funcoes`): função nova do painel fica escondida nele até o administrador marcar. `responsaveis.perfil_id` vale no lugar do perfil da 088. Administrador sempre vê tudo. É a tela que muda: o servidor continua conferindo cada ação.
 - RPCs: `admin_listar_perfis_acesso`, `admin_salvar_perfil_acesso`, `admin_excluir_perfil_acesso`, `admin_definir_perfil_acesso`, `admin_atribuir_perfil_acesso`.

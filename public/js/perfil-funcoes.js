@@ -65,7 +65,7 @@
     'nova-operacao', 'dashboard-geral', 'camadas', 'filtro-mapa', 'ferramentas', 'encerrar'];
 
   var PERFIS = {
-    completo: { nome: 'Completo', texto: 'Todas as funções (como sempre foi).', ocultas: [] },
+    completo: { nome: 'Responsável', texto: 'Todas as funções, só nas operações que criou ou para as quais foi adicionado (como sempre foi).', ocultas: [] },
     busca: { nome: 'Busca', texto: 'Tudo para conduzir a busca, sem o modo SCI.', ocultas: ['sci'] },
     acompanhamento: { nome: 'Só acompanhar', texto: 'Mapa, mensagens, pedidos de ajuda, dashboard, briefing, IPO (Diário), relatórios, dados da operação e meteorologia.',
       ocultas: CHAVES.filter(function (c) { return SO_ACOMPANHAR.indexOf(c) === -1; }) },
@@ -173,7 +173,9 @@
       inp.checked = valor === atual;
       return el('label', { classe: 'pf-opcao', for: inp.id }, [inp, el('span', null, [el('strong', { texto: nome }), el('small', { texto: texto })])]);
     }
-    var radios = Object.keys(PERFIS).map(function (k) { return opcao(k, PERFIS[k].nome, PERFIS[k].texto); })
+    // prontos: Responsável e Personalizado; Busca e Só acompanhar (088) só para quem já usa
+    var radios = Object.keys(PERFIS).filter(function (k) { return k === 'completo' || k === 'personalizado' || k === atual; })
+      .map(function (k) { return opcao(k, PERFIS[k].nome, PERFIS[k].texto); })
       .concat(criados.map(function (p) { return opcao('c:' + p.id, p.nome, (p.descricao ? p.descricao + ' · ' : '') + 'Perfil criado na tela Perfis e permissões.'); }));
     var grupos = {};
     FUNCOES.forEach(function (f) { (grupos[f.grupo] = grupos[f.grupo] || []).push(f); });

@@ -1,7 +1,7 @@
 /* =====================================================================
  * perfis-acesso.js — tela "Perfis e permissões" (Menu › Configurações › aba Perfis e permissões; só administrador).
  *   Migração 090 (perfis_acesso): o administrador cria perfis (ex.: "Só ver o mapa"), marca as funções de cada um
- *   (catálogo em perfil-funcoes.js) e escolhe quem usa cada perfil. Também mostra os perfis prontos da 088
+ *   (catálogo em perfil-funcoes.js) e escolhe quem usa cada perfil. Também mostra os perfis prontos (Administrador e Responsável; Busca e Só acompanhar da 088 só se alguém usa)
  *   (Completo, Busca, Só acompanhar), que não se editam mas podem ser duplicados.
  *   Partes: cartões dos perfis, "Quem usa cada perfil" (uma linha por responsável) e o "Quadro de permissões"
  *   (funções × perfis, marca e salva vários de uma vez).
@@ -21,11 +21,20 @@
     P.FUNCOES.forEach(function (f) { if (!g[f.grupo]) { g[f.grupo] = []; ordem.push(f.grupo); } g[f.grupo].push(f); });
     return ordem.map(function (nome) { return { nome: nome, funcoes: g[nome] }; });
   }
+  // Perfis prontos mostrados na tela: Administrador (vê tudo: todas as operações e as Configurações) e Responsável
+  // (todas as funções, só nas operações dele). Busca/Só acompanhar/Personalizado (088) só aparecem para quem já os usa.
+  var PRONTOS = {
+    admin: { nome: 'Administrador', texto: 'Vê tudo: todas as operações, todas as funções e as Configurações (usuários, perfis e permissões).' },
+  };
+  function prontoNome(k) { return PRONTOS[k] ? PRONTOS[k].nome : P.PERFIS[k].nome; }
+  function prontoTexto(k) { return PRONTOS[k] ? PRONTOS[k].texto : P.PERFIS[k].texto; }
   function visiveisPronto(chave) {
+    if (chave === 'admin') return P.CHAVES.slice();
     var esc = P.PERFIS[chave].ocultas || [];
     return P.CHAVES.filter(function (c) { return esc.indexOf(c) === -1; });
   }
   function pessoasDoPerfil(valor) {
+    if (valor === 'admin') return est.pessoas.filter(function (r) { return r.admin; });
     return est.pessoas.filter(function (r) { return !r.admin && valorDe(r) === valor; });
   }
   // valor do perfil de uma pessoa: 'c:<id>' (criado), 'completo' | 'busca' | 'acompanhamento' | 'personalizado'
@@ -101,27 +110,31 @@
         ]),
       ]));
     });
-    Object.keys(P.PERFIS).filter(function (k) { return k !== 'personalizado'; }).forEach(function (k) {
+    // prontos: Administrador e Responsável sempre; Busca e Só acompanhar (088) só se alguém ainda usa
+    ['admin', 'completo', 'busca', 'acompanhamento'].filter(function (k) { return k === 'admin' || k === 'completo' || pessoasDoPerfil(k).length; }).forEach(function (k) {
       var vis = visiveisPronto(k), n = pessoasDoPerfil(k).length;
       lista.appendChild(el('li', { classe: 'pa-cartao pa-pronto' }, [
-        el('div', { classe: 'pa-cartao-topo' }, [el('strong', { texto: P.PERFIS[k].nome }), el('span', { classe: 'selo selo-neutro', texto: 'Pronto' })]),
-        el('small', { classe: 'muted', texto: P.PERFIS[k].texto }),
+        el('div', { classe: 'pa-cartao-topo' }, [el('strong', { texto: prontoNome(k) }), el('span', { classe: 'selo selo-neutro', texto: 'Pronto' })]),
+        el('small', { classe: 'muted', texto: prontoTexto(k) }),
         el('div', { classe: 'pa-barra' }, [el('i', { style: 'width:' + Math.round(100 * vis.length / P.CHAVES.length) + '%' })]),
         el('small', { texto: vis.length + ' de ' + P.CHAVES.length + ' funções · ' + contar(n, 'pessoa', 'pessoas') }),
         el('div', { classe: 'pa-cartao-acoes' }, [
-          botao('Duplicar e ajustar', function () { editarPerfil({ nome: P.PERFIS[k].nome + ' (ajustado)', descricao: P.PERFIS[k].texto.slice(0, 300), funcoes: vis }, true); }, 'btn-pequeno', { disabled: est.semMigracao }),
+          k === 'admin' ? el('small', { classe: 'muted', texto: 'Escolha "Administrador" no perfil da pessoa, abaixo.' })
+            : botao('Duplicar e ajustar', function () { editarPerfil({ nome: prontoNome(k) + ' (ajustado)', descricao: prontoTexto(k).slice(0, 300), funcoes: vis }, true); }, 'btn-pequeno', { disabled: est.semMigracao }),
         ]),
       ]));
     });
-    return UI.secao('Perfis', [lista], { dica: 'Perfis prontos não se editam (valem para quem já usava); duplique para ajustar. Uma função nova do painel aparece escondida nos perfis criados até você marcá-la.' });
+    return UI.secao('Perfis', [lista], { dica: 'Administrador vê tudo; Responsável tem todas as funções, mas só nas operações dele. Perfis prontos não se editam; duplique o Responsável para criar um perfil com menos funções. Uma função nova do painel aparece escondida nos perfis criados até você marcá-la.' });
   }
   function contarValidas(lista) { return (lista || []).filter(function (c) { return P.CHAVES.indexOf(c) !== -1; }).length; }
 
   /* ---------- Quem usa cada perfil --------------------------------------- */
   function opcoesPerfil(r) {
-    var atual = valorDe(r), ops = [];
+    var atual = r.admin ? 'admin' : valorDe(r), ops = [];
+    ops.push(el('option', { value: 'admin', texto: 'Administrador (vê tudo)' }));
+    ops.push(el('option', { value: 'completo', texto: 'Responsável (só as operações dele)' }));
     est.perfis.forEach(function (p) { ops.push(el('option', { value: 'c:' + p.id, texto: p.nome })); });
-    ['completo', 'busca', 'acompanhamento'].forEach(function (k) { ops.push(el('option', { value: k, texto: P.PERFIS[k].nome + ' (pronto)' })); });
+    if (atual === 'busca' || atual === 'acompanhamento') ops.push(el('option', { value: atual, texto: P.PERFIS[atual].nome + ' (antigo)' }));
     if (atual === 'personalizado') ops.push(el('option', { value: 'personalizado', texto: 'Personalizado (só desta pessoa)' }));
     var s = el('select', { classe: 'campo campo-pequeno', 'aria-label': 'Perfil de ' + r.nome }, ops);
     s.value = atual;
@@ -136,7 +149,7 @@
       var f = est.filtro.toLowerCase();
       est.pessoas.filter(function (r) { return !f || ((r.nome || '') + ' ' + (r.email || '')).toLowerCase().indexOf(f) !== -1; }).forEach(function (r) {
         var cel;
-        if (r.admin) cel = el('span', { classe: 'selo selo-responsavel', texto: 'Administrador · vê tudo' });
+        if (r.eu) cel = el('span', { classe: 'selo selo-responsavel', texto: 'Administrador · você' });
         else {
           cel = opcoesPerfil(r);
           cel.addEventListener('change', function () { trocarPerfil(r, cel.value, cel); });
@@ -155,20 +168,27 @@
     { dica: 'Muda na hora; vale na próxima vez que a pessoa abrir o painel. "Personalizado (só desta pessoa)" é ajustado em Usuários › pessoa › Funções visíveis.' });
   }
   async function trocarPerfil(r, valor, sel) {
+    var virarAdmin = valor === 'admin' && !r.admin, deixarAdmin = valor !== 'admin' && r.admin;
+    if (virarAdmin || deixarAdmin) {
+      var ok = await UI.confirmar({ titulo: r.nome, texto: virarAdmin ? r.nome + ' passará a ser administrador: vê todas as operações e as Configurações (usuários, perfis e permissões). Confirma?'
+        : r.nome + ' deixará de ser administrador e passará a ver só as operações dele, com o perfil escolhido. Confirma?', ok: 'Confirmar' });
+      if (!ok) { sel.value = r.admin ? 'admin' : valorDe(r); return; }
+    }
     sel.disabled = true;
     try {
+      if (virarAdmin || deixarAdmin) est.pessoas = await C.rpc('admin_alterar_responsavel', { p_user: r.user_id, p_admin: virarAdmin });
+      if (virarAdmin) { UI.aviso(r.nome + ' agora é administrador.', 'ok'); desenhar(); return; }
       var lista = valor.indexOf('c:') === 0
         ? await C.rpc('admin_definir_perfil_acesso', { p_user: r.user_id, p_perfil: valor.slice(2) })
         : await C.rpc('admin_definir_funcoes', { p_user: r.user_id, p_perfil: valor, p_ocultas: valor === 'personalizado' ? (r.funcoes_ocultas || []) : [] });
       est.pessoas = Array.isArray(lista) ? lista : est.pessoas;
-      UI.aviso(r.nome + ' agora usa o perfil "' + sel.options[sel.selectedIndex].textContent.replace(/ \(pronto\)$/, '') + '".', 'ok');
+      UI.aviso(r.nome + ' agora usa o perfil "' + sel.options[sel.selectedIndex].textContent.replace(/ \(.*\)$/, '') + '".', 'ok');
       var rolagem = window.scrollY;
       desenhar();
       window.scrollTo(0, rolagem);
     } catch (e) {
       UI.aviso(e.message || 'Não foi possível trocar o perfil.', 'erro');
-      sel.value = valorDe(r);
-      sel.disabled = false;
+      montar();
     }
   }
 
@@ -178,13 +198,13 @@
     return (q || p.funcoes).indexOf(chave) !== -1;
   }
   function secaoQuadro() {
-    var prontos = ['completo', 'busca', 'acompanhamento'];
+    var prontos = ['admin', 'completo'];
     var mudados = Object.keys(est.quadro);
     var salvar = botao(mudados.length ? 'Salvar alterações (' + mudados.length + ')' : 'Salvar alterações', salvarQuadro, 'btn btn-escuro btn-pequeno', { id: 'pa-quadro-salvar', disabled: !mudados.length });
     var desfazer = botao('Desfazer', function () { est.quadro = {}; desenhar(); }, 'btn btn-pequeno', { disabled: !mudados.length });
     var cab = [el('th', { texto: 'Função' })]
       .concat(est.perfis.map(function (p) { return el('th', { classe: 'pa-col', title: p.descricao || p.nome, texto: p.nome }); }))
-      .concat(prontos.map(function (k) { return el('th', { classe: 'pa-col pa-col-pronto', title: P.PERFIS[k].texto, texto: P.PERFIS[k].nome }); }));
+      .concat(prontos.map(function (k) { return el('th', { classe: 'pa-col pa-col-pronto', title: prontoTexto(k), texto: prontoNome(k) }); }));
     var corpo = el('tbody');
     grupos().forEach(function (g) {
       var linhaGrupo = [el('th', { classe: 'pa-grupo', scope: 'rowgroup', texto: g.nome })];

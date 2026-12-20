@@ -36,7 +36,7 @@
       aviso('Acesso não autorizado', 'Esta conta não está autorizada como responsável. Peça ao administrador do sistema para liberar o seu acesso.');
       return;
     }
-    if (P && !P.ve(resp, 'treino-caes')) {
+    if (P && !P.ve(resp, 'treino-caes-ver')) {
       aviso('Função não liberada', 'O seu perfil de acesso não inclui o Treinamento de cães. Peça ao administrador para liberar essa função (tela Perfis e permissões).');
       return;
     }

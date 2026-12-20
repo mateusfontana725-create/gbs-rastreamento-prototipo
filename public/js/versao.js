@@ -9,10 +9,16 @@
 (function (raiz) {
   'use strict';
 
-  var NUMERO = '1.22.3';
+  var NUMERO = '1.23.0';
   var DATA = '2026-12-20';
   // Mais recente primeiro. Textos curtos, para quem usa (não para quem programa).
   var NOVIDADES = [
+    { versao: '1.23.0', data: '2026-12-20', itens: [
+      'Menu › Usuários (antes "Configurações"): cadastro de usuários e a aba Perfis e permissões.',
+      'Permissões por módulo: em cada perfil, para cada parte do painel (Operação, Participantes, Grupos, Setores, Pontos, Trilhas, Fotos, Mensagens, Relatórios, SCI, ferramentas…), marque se pode Visualizar, Criar, Editar e Excluir, e as outras ações do módulo (por exemplo Encerrar, Retomar ou Link público da operação). Desmarcar Visualizar desmarca o resto do módulo.',
+      'O perfil Responsável agora se edita: é o perfil padrão de todo usuário que não é administrador e não tem outro perfil. Dá para criar, editar, duplicar, excluir e tornar outro perfil o padrão. O Administrador continua vendo tudo e mostra o que só ele tem (todas as operações e a tela Usuários).',
+      'Modelos para começar um perfil: Tudo, Só visualizar, Só ver o mapa, Só acompanhar, Busca e Nada. Os perfis que já existiam continuam mostrando o que mostravam.',
+    ] },
     { versao: '1.22.3', data: '2026-12-20', itens: [
       'Perfis e permissões: os perfis prontos agora são só dois, Administrador (vê tudo: todas as operações e as Configurações) e Responsável (todas as funções, só nas operações que criou ou para as quais foi adicionado). No perfil de cada usuário dá para escolher Administrador direto. Os perfis antigos (Busca, Só acompanhar) só aparecem para quem ainda os usa.',
     ] },

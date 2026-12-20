@@ -933,7 +933,7 @@
   function vistaAtual() {
     var v;
     try { v = localStorage.getItem('gbs.vista'); } catch (e) { v = null; }
-    var semDash = window.PerfilFuncoes && !window.PerfilFuncoes.ve(est.responsavel, 'dashboard-geral');
+    var semDash = window.PerfilFuncoes && !window.PerfilFuncoes.ve(est.responsavel, 'dashboard-geral-ver');
     return v === 'lista' || semDash ? 'lista' : 'dashboard';
   }
 
@@ -955,7 +955,7 @@
     }
   }
 
-  // Configurações (Menu › Configurações, só administrador): abas Responsáveis e Perfis e permissões (perfis-acesso.js)
+  // Usuários (Menu › Usuários, só administrador): abas Responsáveis e Perfis e permissões (perfis-acesso.js)
   function abaConfig(nome) {
     var perfis = nome === 'perfis';
     $('cfg-responsaveis').hidden = perfis;
@@ -7807,7 +7807,7 @@
       secaoDetalhe('Busca', UI.el('div', { classe: 'detalhe-busca' }, [caixaCob, window.BuscaCenario ? window.BuscaCenario.blocoSetor(d) : null])),
       rodapeDetalhe([
         UI.el('button', { classe: 'btn', type: 'button', texto: 'Ver no mapa', onclick: function () { fechar(); verSetorNoMapa(d); } }),
-        podeEditar ? UI.el('button', { classe: 'btn', type: 'button', texto: 'Editar', onclick: function () { abrirFormSetor(d); } }) : null,
+        podeEditar ? UI.el('button', { classe: 'btn', type: 'button', id: 'setor-editar', texto: 'Editar', onclick: function () { abrirFormSetor(d); } }) : null,
         podeEditar ? UI.el('button', { classe: 'btn', type: 'button', id: 'setor-ajustar', texto: 'Ajustar limites', onclick: function () { fechar(); ajustarLimites(d.id); } }) : null,
         podeEditar && est.op.status === 'ativa' ? UI.el('button', { classe: 'btn btn-ok', type: 'button', id: 'setor-dividir', texto: '✂ Dividir', title: 'Divide o setor em partes (faixas, fatias ou uma linha de corte)', onclick: function () { fechar(); iniciarDivisao(d.id); } }) : null,
         podeEditar && est.op.status === 'ativa' ? UI.el('button', { classe: 'btn', type: 'button', texto: '🧭 Enviar o centro como destino', onclick: function () {
@@ -8280,7 +8280,7 @@
       rodapeDetalhe([
         UI.el('button', { classe: 'btn', type: 'button', texto: 'Ver no mapa', onclick: function () { fechar(); verPontoNoMapa(d); } }),
         ativa ? UI.el('button', { classe: 'btn', type: 'button', id: 'ponto-destino', texto: '🧭 Enviar como destino', onclick: function () { abrirEnviarDestino({ nome: d.titulo, lat: d.lat, lng: d.lng, ponto_id: d.id }); } }) : null,
-        editavel ? UI.el('button', { classe: 'btn', type: 'button', texto: 'Editar', onclick: function () { abrirFormPontoInt(d); } }) : null,
+        editavel ? UI.el('button', { classe: 'btn', type: 'button', id: 'ponto-editar', texto: 'Editar', onclick: function () { abrirFormPontoInt(d); } }) : null,
         ativa ? UI.el('button', { classe: 'btn', type: 'button', texto: foto ? 'Trocar foto' : 'Anexar foto', onclick: function () { fechar(); anexarFotoPonto(d); } }) : null,
         editavel && ativa ? UI.el('button', { classe: 'btn ' + (d.concluido_em ? '' : 'btn-ok'), type: 'button', id: 'ponto-concluir', texto: d.concluido_em ? 'Reabrir' : '✔ Marcar como concluído',
           onclick: function () { fechar(); marcarPontoConcluido(d, !d.concluido_em); } }) : null,
@@ -12069,7 +12069,7 @@
 
   async function mostrarResponsaveis() {
     mostrarTela('responsaveis');
-    document.title = 'Configurações — Painel GBS';
+    document.title = 'Usuários — Painel GBS';
     abaConfig('responsaveis');
     await carregarResponsaveis();
   }
@@ -13110,8 +13110,8 @@
               fechar(); escolherDestino([], g.id);
             } }) : null,
             window.RecursosEquipe ? UI.el('button', { classe: 'btn btn-pequeno', type: 'button', texto: 'Recursos', onclick: function () { window.RecursosEquipe.abrir(g.id); } }) : null,
-            editavel ? UI.el('button', { classe: 'btn btn-pequeno', type: 'button', texto: 'Editar', onclick: function () { abrirFormGrupo(g); } }) : null,
-            editavel ? UI.el('button', { classe: 'btn btn-pequeno btn-perigo', type: 'button', texto: 'Excluir', onclick: function () { fechar(); excluirGrupo(g); } }) : null,
+            editavel ? UI.el('button', { classe: 'btn btn-pequeno grupo-editar', type: 'button', texto: 'Editar', onclick: function () { abrirFormGrupo(g); } }) : null,
+            editavel ? UI.el('button', { classe: 'btn btn-pequeno btn-perigo grupo-excluir', type: 'button', texto: 'Excluir', onclick: function () { fechar(); excluirGrupo(g); } }) : null,
           ])),
         ]);
       })));

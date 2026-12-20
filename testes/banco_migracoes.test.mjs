@@ -3820,5 +3820,52 @@ console.log('Perfis de acesso criados pelo administrador (migração 090)');
   await rpc(resp1, 'admin_definir_funcoes', { p_user: resp2, p_perfil: 'completo', p_ocultas: [] });
 }
 
-console.log('\nMigrações 007–090 (PostgreSQL real): ' + ok + ' OK, ' + falha + ' falha(s)');
+console.log('Perfil padrão "Responsável" editável (migração 091)');
+{
+  const m91 = ler('supabase/migracoes/091_perfil_padrao.sql').replace(/^notify .*$/m, '');
+  const antigo = await rpc(resp1, 'admin_salvar_perfil_acesso', { p_id: null, p_nome: 'Antigo', p_descricao: '', p_funcoes: ['encerrar', 'camadas'] });
+  const idAntigo = antigo.find((x) => x.nome === 'Antigo').id;
+  await db.query(`update public.perfis_acesso set conhecidas = '{}' where id = $1`, [idAntigo]);
+  await db.exec(m91); await db.exec(m91);
+  chk(true, 'migração 091 executa duas vezes (idempotente)');
+  let lp = await rpc(resp1, 'admin_listar_perfis_acesso', {});
+  const pad = lp.filter((x) => x.padrao);
+  chk(pad.length === 1 && pad[0].nome === 'Responsável' && pad[0].funcoes.includes('sci-ver') && pad[0].funcoes.includes('operacao-excluir') && lp[0].padrao, 'um só perfil padrão "Responsável" com todas as funções, primeiro da lista', lp.map((x) => x.nome));
+  const ant = lp.find((x) => x.id === idAntigo);
+  chk(ant.funcoes.includes('operacao-excluir') && ant.funcoes.includes('operacao-encerrar') && ant.funcoes.includes('camadas-ver') && ant.funcoes.includes('tutorial-ver') && !ant.funcoes.includes('sci-ver') && !ant.funcoes.includes('camadas') && ant.conhecidas.includes('sci-ver'), 'perfil antigo é convertido para o catálogo por módulo (encerrar → encerrar e excluir; o que todos viam continua)', ant);
+  chk(Number(pad[0].pessoas) >= 1, 'quem não tem perfil próprio conta como usuário do padrão', pad[0].pessoas);
+  chk((await como(resp2, `select nome from public.perfis_acesso where padrao`)).rows.length === 1, 'o responsável lê o perfil padrão (para a tela)');
+  // editar o padrão
+  lp = await rpc(resp1, 'admin_gravar_perfil_acesso', { p_id: pad[0].id, p_nome: 'Responsável', p_descricao: 'Sem SCI', p_funcoes: ['camadas', 'mensagens'], p_conhecidas: ['camadas', 'mensagens', 'sci'] });
+  const pad2 = lp.find((x) => x.padrao);
+  chk(pad2.funcoes.length === 2 && pad2.descricao === 'Sem SCI' && pad2.conhecidas.length === 3, 'o administrador edita o padrão (funções, descrição e catálogo)', pad2);
+  lp = await rpc(resp1, 'admin_salvar_perfil_acesso', { p_id: pad[0].id, p_nome: 'Responsável', p_descricao: 'Sem SCI', p_funcoes: ['camadas'] });
+  chk(lp.find((x) => x.padrao).conhecidas.length === 3, 'salvar pelo nome antigo (sem catálogo) mantém o catálogo');
+  chk(/perfil_acesso_padrao/.test(await erroDe(rpc(resp1, 'admin_excluir_perfil_acesso', { p_id: pad[0].id, p_mover_para: null }))), 'o padrão não se exclui');
+  chk(/perfil_acesso_invalido/.test(await erroDe(rpc(resp1, 'admin_gravar_perfil_acesso', { p_id: null, p_nome: 'X Y', p_descricao: '', p_funcoes: [], p_conhecidas: ['<x>'] }))), 'catálogo com chave estranha é recusado');
+  chk(/sem_permissao/.test(await erroDe(rpc(resp2, 'admin_gravar_perfil_acesso', { p_id: pad[0].id, p_nome: 'Responsável', p_descricao: '', p_funcoes: ['sci'], p_conhecidas: null }))), 'quem não é administrador não edita o padrão');
+  // dar o padrão para alguém = sem perfil próprio
+  await rpc(resp1, 'admin_definir_perfil_acesso', { p_user: resp2, p_perfil: idAntigo });
+  const lr = await rpc(resp1, 'admin_definir_perfil_acesso', { p_user: resp2, p_perfil: pad[0].id });
+  chk(lr.find((x) => x.user_id === resp2).perfil_id === null && lr.find((x) => x.user_id === resp2).perfil_funcoes === 'completo', 'escolher o padrão tira o perfil próprio');
+  // excluir um perfil passando as pessoas para o padrão
+  await rpc(resp1, 'admin_definir_perfil_acesso', { p_user: resp2, p_perfil: idAntigo });
+  await rpc(resp1, 'admin_excluir_perfil_acesso', { p_id: idAntigo, p_mover_para: pad[0].id });
+  const r2 = (await como(resp2, `select perfil_id, perfil_funcoes from public.responsaveis where user_id = $1`, [resp2])).rows[0];
+  chk(r2.perfil_id === null && r2.perfil_funcoes === 'completo', 'excluir passando para o padrão deixa a pessoa sem perfil próprio', r2);
+  // tornar outro o padrão: quem usava o antigo fica com ele como perfil próprio
+  lp = await rpc(resp1, 'admin_gravar_perfil_acesso', { p_id: null, p_nome: 'Novo padrão', p_descricao: '', p_funcoes: ['mensagens'], p_conhecidas: ['mensagens'] });
+  const novoP = lp.find((x) => x.nome === 'Novo padrão');
+  chk(/sem_permissao/.test(await erroDe(rpc(resp2, 'admin_perfil_acesso_padrao', { p_id: novoP.id }))), 'quem não é administrador não troca o padrão');
+  lp = await rpc(resp1, 'admin_perfil_acesso_padrao', { p_id: novoP.id });
+  chk(lp.filter((x) => x.padrao).length === 1 && lp[0].id === novoP.id, 'outro perfil vira o padrão (um só)', lp.map((x) => [x.nome, x.padrao]));
+  const r2b = (await como(resp2, `select perfil_id from public.responsaveis where user_id = $1`, [resp2])).rows[0];
+  chk(r2b.perfil_id === pad[0].id, 'quem usava o padrão antigo continua com ele (agora como perfil próprio)', r2b);
+  await rpc(resp1, 'admin_perfil_acesso_padrao', { p_id: pad[0].id });
+  await rpc(resp1, 'admin_excluir_perfil_acesso', { p_id: novoP.id, p_mover_para: null });
+  const r2c = (await como(resp2, `select perfil_id from public.responsaveis where user_id = $1`, [resp2])).rows[0];
+  chk(r2c.perfil_id === null, 'voltar o padrão devolve as pessoas para ele', r2c);
+}
+
+console.log('\nMigrações 007–091 (PostgreSQL real): ' + ok + ' OK, ' + falha + ' falha(s)');
 process.exit(falha ? 1 : 0);

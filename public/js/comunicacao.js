@@ -114,6 +114,7 @@
     perfil_acesso_nome_repetido: 'Já existe um perfil de acesso com esse nome. Escolha outro nome.',
     perfil_acesso_nao_encontrado: 'Esse perfil de acesso não existe mais. Atualize a tela.',
     perfil_acesso_limite: 'Limite de 100 perfis de acesso atingido. Exclua um perfil que não é mais usado.',
+    perfil_acesso_padrao: 'O perfil padrão não pode ser excluído. Torne outro perfil o padrão antes.',
     area_invalida: 'Área inválida: confira o raio (5 m a 50 km) ou desenhe pelo menos 3 pontos.',
     dados_invalidos: 'Dados inválidos. Confira os campos e tente de novo.',
     posicao_invalida: 'Coordenadas inválidas.',

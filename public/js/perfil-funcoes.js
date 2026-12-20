@@ -1,5 +1,5 @@
 /* =====================================================================
- * perfil-funcoes.js — funções visíveis de cada responsável (migração 088).
+ * perfil-funcoes.js — permissões visíveis de cada usuário (migrações 088, 090 e 091; catálogo por módulo na 1.23.0).
  *   O ADMINISTRADOR escolhe o perfil de cada responsável (Responsáveis › pessoa › Funções visíveis):
  *     completo        tudo (padrão, como sempre foi);
  *     busca           tudo menos o modo SCI;
@@ -12,96 +12,185 @@
  *   Perfis criados pelo administrador (migração 090, tela "Perfis e permissões", perfis-acesso.js): resp.perfil_acesso
  *   = { id, nome, funcoes } guarda o que APARECE; vale no lugar do perfil acima. Função nova fica escondida neles até
  *   o administrador marcar.
- *   API: window.PerfilFuncoes = { FUNCOES, PERFIS, MODELOS, CHAVES, ocultas(resp), visiveis(resp), aplicar(resp), nomePerfil(resp),
+ *   Perfil padrão (091): perfis_acesso.padrao = o "Responsável" editável; vale para quem não tem perfil próprio
+ *   (resp.perfil_padrao). visiveisDoPerfil(p): função fora de p.conhecidas (nova) aparece só no padrão.
+ *   API: window.PerfilFuncoes = { FUNCOES, PERFIS, MODELOS, CHAVES, SO_ADMIN, visiveisDoPerfil(p), ocultas(resp), visiveis(resp), aplicar(resp), nomePerfil(resp),
  *        carregarResponsavel(C, userId), abrirEditor(r, salvar, perfisCriados) }.
  * ===================================================================== */
 (function (raiz) {
   'use strict';
 
-  // chave → nome, grupo e os elementos da tela (ids) que ela esconde
-  var FUNCOES = [
-    { chave: 'nova-operacao', nome: 'Criar operação', grupo: 'Tela de operações', ids: ['btn-nova-op'] },
-    { chave: 'dashboard-geral', nome: 'Dashboard geral (todas as operações)', grupo: 'Tela de operações', ids: ['vista-btn-dashboard'] },
-    { chave: 'treino-caes', nome: 'Treinamento de cães (fora da operação)', grupo: 'Tela de operações', ids: ['btn-treino-caes'] },
-    { chave: 'camadas', nome: 'Camadas e tipo de mapa', grupo: 'Visualizar o mapa', ids: ['btn-camadas'] },
-    { chave: 'filtro-mapa', nome: 'Filtrar o mapa por dia ou pessoa', grupo: 'Visualizar o mapa', ids: ['btn-filtro-mapa'] },
-    { chave: 'ferramentas', nome: 'Menu Ferramentas (inteiro)', grupo: 'Visualizar o mapa', ids: ['btn-ferramentas'] },
-    { chave: 'ponto', nome: 'Marcar ponto', grupo: 'Mapa e desenho', ids: ['menu-ponto'] },
-    { chave: 'foto', nome: 'Foto com localização', grupo: 'Mapa e desenho', ids: ['btn-registrar-foto'] },
-    { chave: 'setor', nome: 'Setores de busca', grupo: 'Mapa e desenho', ids: ['menu-setor'] },
-    { chave: 'trilha', nome: 'Trilhas desenhadas', grupo: 'Mapa e desenho', ids: ['menu-trilha'] },
-    { chave: 'areas', nome: 'Lista de setores, trilhas e pontos', grupo: 'Mapa e desenho', ids: ['menu-areas'] },
-    { chave: 'borracha', nome: 'Apagar trecho de trilha de GPS', grupo: 'Mapa e desenho', ids: ['menu-borracha-gps'] },
-    { chave: 'regua', nome: 'Régua circular', grupo: 'Mapa e desenho', ids: ['btn-regua', 'menu-regua'] },
-    { chave: 'medir', nome: 'Medir distância e área', grupo: 'Mapa e desenho', ids: ['menu-medir'] },
-    { chave: 'coordenada', nome: 'Ir para coordenada', grupo: 'Mapa e desenho', ids: ['menu-ir-coord'] },
-    { chave: 'arquivos', nome: 'Importar e exportar arquivos', grupo: 'Mapa e desenho', ids: ['menu-importar', 'menu-exportar'] },
-    { chave: 'meteo', nome: 'Meteorologia', grupo: 'Mapa e desenho', ids: ['opt-meteo'] },
-    { chave: 'poa', nome: 'POA/POD (probabilidades)', grupo: 'Busca', ids: ['menu-cenario'] },
-    { chave: 'grupos', nome: 'Grupos e deslocamentos', grupo: 'Busca', ids: ['menu-grupos', 'menu-missoes'] },
-    { chave: 'destino', nome: 'Enviar destino', grupo: 'Busca', ids: ['menu-destino'] },
-    { chave: 'vitimas', nome: 'Vítimas', grupo: 'Busca', ids: ['menu-vitima', 'menu-vitima-rapida'] },
-    { chave: 'binomio', nome: 'Binômio (cão e condutor)', grupo: 'Busca', ids: ['menu-binomio'] },
-    { chave: 'drone', nome: 'Drone e água', grupo: 'Busca', ids: ['menu-drone-agua'] },
-    { chave: 'minha-trilha', nome: 'Gravar minha trilha', grupo: 'Busca', ids: ['menu-minha-trilha'] },
-    { chave: 'mensagens', nome: 'Mensagens', grupo: 'Comunicação e equipe', ids: ['btn-mensagens', 'menu-msg-varios', 'btn-alerta-pendente'] },
-    { chave: 'ajuda', nome: 'Pedidos de ajuda', grupo: 'Comunicação e equipe', ids: ['menu-ajuda', 'btn-ajuda'] },
-    { chave: 'convite', nome: 'Convidar e código de acesso', grupo: 'Comunicação e equipe', ids: ['btn-convite', 'menu-acesso', 'btn-pedidos'] },
-    { chave: 'militares', nome: 'Funções dos militares', grupo: 'Comunicação e equipe', ids: ['menu-perm-militar'] },
-    { chave: 'equipe', nome: 'Equipe de responsáveis', grupo: 'Comunicação e equipe', ids: ['btn-equipe'] },
-    { chave: 'link', nome: 'Link público do painel', grupo: 'Comunicação e equipe', ids: ['menu-link-comando'] },
-    { chave: 'dashboard', nome: 'Dashboard', grupo: 'Registros', ids: ['menu-dashboard'] },
-    { chave: 'briefing', nome: 'Briefing e passagem de comando', grupo: 'Registros', ids: ['menu-briefing'] },
-    { chave: 'diario', nome: 'IPO (Diário)', grupo: 'Registros', ids: ['menu-diario'] },
-    { chave: 'relatorios', nome: 'Relatórios', grupo: 'Registros', ids: ['menu-relatorio'] },
-    { chave: 'dados', nome: 'Dados da operação', grupo: 'Registros', ids: ['menu-dados-op'] },
-    { chave: 'encerrar', nome: 'Encerrar e excluir operação', grupo: 'Registros', ids: ['menu-zona-perigo'] },
-    { chave: 'sci', nome: 'Modo SCI', grupo: 'SCI', ids: ['modo-seletor'] },
-    { chave: 'integracoes', nome: 'Integrações em breve (drone)', grupo: 'Integrações', ids: ['menu-integ-drone'] },
+  // Catálogo por MÓDULO (1.23.0). Cada módulo tem as ações que fazem sentido nele: ver (Visualizar/usar), criar, editar,
+  // excluir, e "outras" (ações próprias, ex.: Encerrar). Chave = '<módulo>-<ação>'. ids/sel = o que some da tela.
+  // Módulo sem "ver": aparece sempre (ex.: setores ficam no mapa para todos); o perfil decide só criar/editar/excluir.
+  var ACOES = [
+    { id: 'ver', nome: 'Visualizar' }, { id: 'criar', nome: 'Criar' }, { id: 'editar', nome: 'Editar' }, { id: 'excluir', nome: 'Excluir' },
+  ];
+  var MODULOS = [
+    { id: 'operacao', nome: 'Operação', grupo: 'Operações', acoes: {
+      ver: { ids: ['menu-dados-op'], dica: 'Dados da operação' }, criar: { ids: ['btn-nova-op'] },
+      editar: { ids: ['dados-editar', 'dados-rastreamento', 'dados-ipo'] }, excluir: { ids: ['btn-excluir-op'] } },
+      outras: [
+        { id: 'encerrar', nome: 'Encerrar', ids: ['btn-encerrar'] },
+        { id: 'retomar', nome: 'Retomar encerrada', ids: ['faixa-retomar'] },
+        { id: 'link', nome: 'Link público', ids: ['menu-link-comando', 'dash-op-link-publico'] },
+        { id: 'equipe', nome: 'Equipe de responsáveis', ids: ['btn-equipe'] },
+        { id: 'militares', nome: 'Funções dos militares', ids: ['menu-perm-militar'] },
+      ] },
+    { id: 'dashboard-geral', nome: 'Dashboard geral (todas as operações)', grupo: 'Operações', acoes: { ver: { ids: ['vista-btn-dashboard'] } } },
+    { id: 'treino-caes', nome: 'Treinamento de cães', grupo: 'Operações', acoes: { ver: { ids: ['btn-treino-caes'] } } },
+    { id: 'participante', nome: 'Participantes', grupo: 'Equipe', acoes: {
+      criar: { ids: ['btn-convite', 'menu-acesso', 'btn-pedidos'], dica: 'Convidar e liberar acesso' },
+      editar: { ids: ['ficha-renomear', 'ficha-gravacao'], dica: 'Renomear, ligar/desligar a gravação' },
+      excluir: { ids: ['ficha-remover'], dica: 'Remover da operação' } },
+      outras: [
+        { id: 'fora-mapa', nome: 'Tirar do mapa', ids: ['ficha-fora-mapa', 'ficha-fora-mapa-menu'] },
+        { id: 'rota', nome: 'Rota até a pessoa', ids: ['ficha-ir-ate'] },
+        { id: 'borracha', nome: 'Apagar trecho da trilha de GPS', ids: ['menu-borracha-gps', 'balao-apagar-trechos', 'ficha-apagar-trechos', 'ficha-restaurar-trechos'] },
+      ] },
+    { id: 'grupo', nome: 'Grupos e deslocamentos', grupo: 'Equipe', acoes: {
+      ver: { ids: ['menu-grupos', 'menu-missoes'] }, criar: { ids: ['grupo-novo'] },
+      editar: { ids: ['ficha-add-grupo'], sel: ['.grupo-editar'] }, excluir: { sel: ['.grupo-excluir'] } },
+      outras: [{ id: 'destino', nome: 'Enviar destino', ids: ['menu-destino', 'ficha-enviar-destino', 'ponto-destino'] }] },
+    { id: 'vitima', nome: 'Vítimas', grupo: 'Equipe', acoes: { criar: { ids: ['menu-vitima', 'menu-vitima-rapida', 'ficha-vitima'] } } },
+    { id: 'binomio', nome: 'Binômio (cão e condutor)', grupo: 'Equipe', acoes: { ver: { ids: ['menu-binomio'] } } },
+    { id: 'setor', nome: 'Setores de busca', grupo: 'Mapa', acoes: {
+      criar: { ids: ['menu-setor'] }, editar: { ids: ['setor-editar', 'setor-ajustar', 'setor-dividir'] }, excluir: { ids: ['setor-excluir'] } } },
+    { id: 'ponto', nome: 'Pontos', grupo: 'Mapa', acoes: {
+      criar: { ids: ['menu-ponto'] }, editar: { ids: ['ponto-editar', 'ponto-renomear', 'balao-ponto-editar', 'ponto-concluir'] },
+      excluir: { ids: ['ponto-excluir', 'balao-ponto-excluir'] } } },
+    { id: 'trilha', nome: 'Trilhas desenhadas', grupo: 'Mapa', acoes: {
+      criar: { ids: ['menu-trilha'] }, editar: { ids: ['trilha-editar', 'trilha-editar-tracado', 'trilha-marcar-percorrida', 'trilha-apagar-trechos'] },
+      excluir: { ids: ['trilha-excluir'] } },
+      outras: [{ id: 'enviar', nome: 'Enviar a participante', ids: ['trilha-enviar'] }] },
+    { id: 'foto', nome: 'Fotos', grupo: 'Mapa', acoes: { criar: { ids: ['btn-registrar-foto'] }, excluir: { ids: ['foto-excluir'] } } },
+    { id: 'areas', nome: 'Lista de setores, trilhas e pontos', grupo: 'Mapa', acoes: { ver: { ids: ['menu-areas'] } } },
+    { id: 'mensagem', nome: 'Mensagens e relatos', grupo: 'Comunicação', acoes: {
+      ver: { ids: ['btn-mensagens', 'btn-alerta-pendente'] }, criar: { ids: ['menu-msg-varios'], dica: 'Mensagem para todos ou grupos' },
+      excluir: { ids: ['relato-excluir'] } } },
+    { id: 'ajuda', nome: 'Pedidos de ajuda', grupo: 'Comunicação', acoes: { ver: { ids: ['menu-ajuda', 'btn-ajuda'] } } },
+    { id: 'poa', nome: 'POA/POD (probabilidades)', grupo: 'Busca e registros', acoes: { ver: { ids: ['menu-cenario'] } } },
+    { id: 'drone', nome: 'Drone e água', grupo: 'Busca e registros', acoes: { ver: { ids: ['menu-drone-agua'] } } },
+    { id: 'dashboard', nome: 'Dashboard da operação', grupo: 'Busca e registros', acoes: { ver: { ids: ['menu-dashboard'] } } },
+    { id: 'briefing', nome: 'Briefing e passagem de comando', grupo: 'Busca e registros', acoes: { ver: { ids: ['menu-briefing'] } } },
+    { id: 'diario', nome: 'IPO (Diário)', grupo: 'Busca e registros', acoes: { ver: { ids: ['menu-diario'] } } },
+    { id: 'relatorio', nome: 'Relatórios', grupo: 'Busca e registros', acoes: { ver: { ids: ['menu-relatorio'] } } },
+    { id: 'sci', nome: 'Modo SCI', grupo: 'Busca e registros', acoes: { ver: { ids: ['modo-seletor'] } } },
+    { id: 'ferramentas', nome: 'Menu Ferramentas (inteiro)', grupo: 'Ferramentas', acoes: { ver: { ids: ['btn-ferramentas'] } } },
+    { id: 'camadas', nome: 'Camadas e tipo de mapa', grupo: 'Ferramentas', acoes: { ver: { ids: ['btn-camadas'] } } },
+    { id: 'filtro-mapa', nome: 'Filtrar o mapa por dia ou pessoa', grupo: 'Ferramentas', acoes: { ver: { ids: ['btn-filtro-mapa'] } } },
+    { id: 'relevo-3d', nome: 'Relevo 3D', grupo: 'Ferramentas', acoes: { ver: { ids: ['menu-3d'] } } },
+    { id: 'minha-trilha', nome: 'Gravar minha trilha', grupo: 'Ferramentas', acoes: { ver: { ids: ['menu-minha-trilha'] } } },
+    { id: 'regua', nome: 'Régua circular', grupo: 'Ferramentas', acoes: { ver: { ids: ['btn-regua', 'menu-regua'] } } },
+    { id: 'medir', nome: 'Medir distância e área', grupo: 'Ferramentas', acoes: { ver: { ids: ['menu-medir'] } } },
+    { id: 'coordenada', nome: 'Ir para coordenada', grupo: 'Ferramentas', acoes: { ver: { ids: ['menu-ir-coord'] } } },
+    { id: 'importar', nome: 'Importar arquivo', grupo: 'Ferramentas', acoes: { ver: { ids: ['menu-importar'] } } },
+    { id: 'exportar', nome: 'Exportar', grupo: 'Ferramentas', acoes: { ver: { ids: ['menu-exportar'] } } },
+    { id: 'meteo', nome: 'Meteorologia', grupo: 'Ferramentas', acoes: { ver: { ids: ['opt-meteo'] } } },
+    { id: 'personalizar-tela', nome: 'Personalizar tela', grupo: 'Ferramentas', acoes: { ver: { ids: ['menu-aparencia'] } } },
+    { id: 'diag-gps', nome: 'Diagnóstico do GPS', grupo: 'Ferramentas', acoes: { ver: { ids: ['menu-diag-gps'] } } },
+    { id: 'tutorial', nome: 'Tutorial do painel', grupo: 'Ferramentas', acoes: { ver: { ids: ['menu-tutorial'] } } },
+    { id: 'integracoes', nome: 'Integrações em breve (drone)', grupo: 'Ferramentas', acoes: { ver: { ids: ['menu-integ-drone'] } } },
+  ];
+  // Lista plana (uma por ação): { chave, nome, grupo, ids, sel, modulo, acao }
+  var FUNCOES = [];
+  MODULOS.forEach(function (m) {
+    ACOES.forEach(function (a) {
+      var x = m.acoes[a.id];
+      if (x) FUNCOES.push({ chave: m.id + '-' + a.id, nome: m.nome + ' · ' + (x.dica || a.nome), grupo: m.grupo, ids: x.ids || [], sel: x.sel || [], modulo: m.id, acao: a.id });
+    });
+    (m.outras || []).forEach(function (o) {
+      FUNCOES.push({ chave: m.id + '-' + o.id, nome: m.nome + ' · ' + o.nome, grupo: m.grupo, ids: o.ids || [], sel: o.sel || [], modulo: m.id, acao: o.id });
+    });
+  });
+  // Só do administrador (não entram em perfil: o servidor só deixa o administrador). Aparecem na tela para comparar.
+  var SO_ADMIN = [
+    { nome: 'Ver e abrir todas as operações (de qualquer usuário)' },
+    { nome: 'Usuários: cadastrar usuários, perfis e permissões' },
   ];
   var CHAVES = FUNCOES.map(function (f) { return f.chave; });
+
+  // Chaves de antes da 1.23.0 (catálogo por função) → as novas. Usado nos perfis da 088 e na migração 091.
+  var ANTIGAS = {
+    'nova-operacao': ['operacao-criar'], 'dashboard-geral': ['dashboard-geral-ver'], 'treino-caes': ['treino-caes-ver'],
+    'camadas': ['camadas-ver'], 'filtro-mapa': ['filtro-mapa-ver'], 'ferramentas': ['ferramentas-ver'],
+    'ponto': ['ponto-criar', 'ponto-editar', 'ponto-excluir'], 'foto': ['foto-criar', 'foto-excluir'],
+    'setor': ['setor-criar', 'setor-editar', 'setor-excluir'], 'trilha': ['trilha-criar', 'trilha-editar', 'trilha-excluir', 'trilha-enviar'],
+    'areas': ['areas-ver'], 'borracha': ['participante-borracha'], 'regua': ['regua-ver'], 'medir': ['medir-ver'],
+    'coordenada': ['coordenada-ver'], 'arquivos': ['importar-ver', 'exportar-ver'], 'meteo': ['meteo-ver'], 'poa': ['poa-ver'],
+    'grupos': ['grupo-ver', 'grupo-criar', 'grupo-editar', 'grupo-excluir'], 'destino': ['grupo-destino'], 'vitimas': ['vitima-criar'],
+    'binomio': ['binomio-ver'], 'drone': ['drone-ver'], 'minha-trilha': ['minha-trilha-ver'],
+    'mensagens': ['mensagem-ver', 'mensagem-criar', 'mensagem-excluir'], 'ajuda': ['ajuda-ver'], 'convite': ['participante-criar'],
+    'militares': ['operacao-militares'], 'equipe': ['operacao-equipe'], 'link': ['operacao-link'], 'dashboard': ['dashboard-ver'],
+    'briefing': ['briefing-ver'], 'diario': ['diario-ver'], 'relatorios': ['relatorio-ver'], 'dados': ['operacao-ver', 'operacao-editar'],
+    'encerrar': ['operacao-encerrar', 'operacao-excluir'], 'sci': ['sci-ver'], 'integracoes': ['integracoes-ver'],
+  };
+  // ações que antes da 1.23.0 apareciam para todos (perfil antigo continua vendo)
+  var SEMPRE_ANTES = ['participante-editar', 'participante-excluir', 'participante-fora-mapa', 'participante-rota', 'operacao-retomar',
+    'relevo-3d-ver', 'personalizar-tela-ver', 'diag-gps-ver', 'tutorial-ver'];
+  // lista com chaves antigas e/ou novas → só novas (sem repetir)
+  function traduzir(lista) {
+    var out = [];
+    (lista || []).forEach(function (c) {
+      (ANTIGAS[c] || [c]).forEach(function (n) { if (CHAVES.indexOf(n) !== -1 && out.indexOf(n) === -1) out.push(n); });
+    });
+    return out;
+  }
+  function soma(a, b) { return a.concat(b.filter(function (c) { return a.indexOf(c) === -1; })); }
+  function menos(lista) { return CHAVES.filter(function (c) { return lista.indexOf(c) === -1; }); }
   var SO_ACOMPANHAR = ['mensagens', 'ajuda', 'dashboard', 'briefing', 'diario', 'relatorios', 'dados', 'meteo',
-    // funções que entraram no catálogo na 1.22.0 e já apareciam para quem só acompanha (nada some para quem já usava)
     'nova-operacao', 'dashboard-geral', 'camadas', 'filtro-mapa', 'ferramentas', 'encerrar'];
 
+  // Perfis da 088 (guardados em responsaveis.perfil_funcoes); ocultas = chaves NOVAS escondidas
   var PERFIS = {
     completo: { nome: 'Responsável', texto: 'Todas as funções, só nas operações que criou ou para as quais foi adicionado (como sempre foi).', ocultas: [] },
-    busca: { nome: 'Busca', texto: 'Tudo para conduzir a busca, sem o modo SCI.', ocultas: ['sci'] },
+    busca: { nome: 'Busca', texto: 'Tudo para conduzir a busca, sem o modo SCI.', ocultas: ['sci-ver'] },
     acompanhamento: { nome: 'Só acompanhar', texto: 'Mapa, mensagens, pedidos de ajuda, dashboard, briefing, IPO (Diário), relatórios, dados da operação e meteorologia.',
-      ocultas: CHAVES.filter(function (c) { return SO_ACOMPANHAR.indexOf(c) === -1; }) },
+      ocultas: menos(soma(traduzir(SO_ACOMPANHAR), SEMPRE_ANTES)) },
     personalizado: { nome: 'Personalizado', texto: 'Você escolhe uma por uma.', ocultas: null },
   };
 
-  // Modelos para começar um perfil criado (tela Perfis e permissões): chaves que APARECEM
+  // Modelos para começar um perfil (tela Perfis e permissões): chaves que APARECEM
   var MODELOS = {
     tudo: { nome: 'Tudo', funcoes: CHAVES.slice() },
-    nada: { nome: 'Nada (só o mapa, sem ferramentas)', funcoes: [] },
-    mapa: { nome: 'Só ver o mapa', funcoes: ['camadas', 'filtro-mapa'] },
-    acompanhamento: { nome: 'Só acompanhar', funcoes: SO_ACOMPANHAR.filter(function (c) { return c !== 'nova-operacao' && c !== 'encerrar'; }) },
-    busca: { nome: 'Busca (sem SCI)', funcoes: CHAVES.filter(function (c) { return c !== 'sci'; }) },
+    visualizar: { nome: 'Só visualizar', funcoes: FUNCOES.filter(function (f) { return f.acao === 'ver'; }).map(function (f) { return f.chave; }) },
+    mapa: { nome: 'Só ver o mapa', funcoes: ['camadas-ver', 'filtro-mapa-ver'] },
+    acompanhamento: { nome: 'Só acompanhar', funcoes: traduzir(SO_ACOMPANHAR.filter(function (c) { return c !== 'nova-operacao' && c !== 'encerrar'; })) },
+    busca: { nome: 'Busca (sem SCI)', funcoes: menos(['sci-ver']) },
+    nada: { nome: 'Nada', funcoes: [] },
   };
 
   function perfilDe(resp) { return resp && PERFIS[resp.perfil_funcoes] ? resp.perfil_funcoes : 'completo'; }
   // perfil criado (090): o próprio (resp.perfil_acesso) ou a linha da lista do administrador (perfil_nome/perfil_lista)
+  // e o perfil padrão (091: resp.perfil_padrao, para quem não tem perfil próprio e está no "completo")
   function criado(resp) {
     if (!resp) return null;
     if (resp.perfil_acesso && Array.isArray(resp.perfil_acesso.funcoes)) return resp.perfil_acesso;
     if (resp.perfil_id && Array.isArray(resp.perfil_lista)) return { id: resp.perfil_id, nome: resp.perfil_nome || 'Perfil de acesso', funcoes: resp.perfil_lista };
+    if (!resp.perfil_id && perfilDe(resp) === 'completo' && resp.perfil_padrao && Array.isArray(resp.perfil_padrao.funcoes)) return resp.perfil_padrao;
     return null;
+  }
+  // Funções que aparecem num perfil criado. Função nova do painel (fora de "conhecidas", o catálogo de quando foi salvo)
+  // aparece no perfil padrão e fica escondida nos outros até o administrador marcar.
+  function visiveisDoPerfil(pc) {
+    var f = (pc && pc.funcoes) || [], con = (pc && pc.conhecidas) || [];
+    // perfil gravado com chaves de antes da 1.23.0 (sem a migração 091): traduz e mantém o que aparecia para todos
+    if (f.some(function (c) { return ANTIGAS[c] && CHAVES.indexOf(c) === -1; })) f = soma(traduzir(f), SEMPRE_ANTES);
+    return CHAVES.filter(function (c) { return f.indexOf(c) !== -1 || (pc && pc.padrao && con.length > 0 && con.indexOf(c) === -1); });
   }
 
   // Chaves escondidas para este responsável (administrador: nenhuma)
   function ocultas(resp) {
     if (!resp || resp.admin) return [];
     var pc = criado(resp);
-    if (pc) return CHAVES.filter(function (c) { return pc.funcoes.indexOf(c) === -1; });
+    if (pc) { var vis = visiveisDoPerfil(pc); return CHAVES.filter(function (c) { return vis.indexOf(c) === -1; }); }
     var p = perfilDe(resp);
-    var lista = p === 'personalizado' ? (resp.funcoes_ocultas || []) : PERFIS[p].ocultas;
-    return lista.filter(function (c) { return CHAVES.indexOf(c) !== -1; });
+    return p === 'personalizado' ? traduzir(resp.funcoes_ocultas || []) : PERFIS[p].ocultas.slice();
   }
 
   function visiveis(resp) { var esc = ocultas(resp); return CHAVES.filter(function (c) { return esc.indexOf(c) === -1; }); }
-  function ve(resp, chave) { return ocultas(resp).indexOf(chave) === -1; }
+  // aceita a chave nova ('treino-caes-ver') ou a antiga ('treino-caes')
+  function ve(resp, chave) { var esc = ocultas(resp); return traduzir([chave]).every(function (c) { return esc.indexOf(c) === -1; }); }
 
   function nomePerfil(resp) {
     if (resp && resp.admin) return 'Tudo (administrador)';
@@ -124,9 +213,22 @@
         resp = await C.consultar(tab().select('nome,admin,ativo').eq('user_id', userId).maybeSingle());
       }
     }
+    if (resp && !resp.admin && !resp.perfil_id && perfilDe(resp) === 'completo') {
+      // perfil padrão (091); sem a migração ou sem ler, tudo aparece (como sempre foi)
+      try {
+        var pp = await C.consultar(C.cliente.from('perfis_acesso').select('id,nome,funcoes,conhecidas,padrao').eq('padrao', true).maybeSingle());
+        if (pp) resp.perfil_padrao = pp;
+      } catch (e4) { if (e4 && e4.rede) throw e4; }
+    }
     if (resp && resp.perfil_id && !resp.admin) {
       try {
-        var p = await C.consultar(C.cliente.from('perfis_acesso').select('id,nome,funcoes').eq('id', resp.perfil_id).maybeSingle());
+        var p;
+        try {
+          p = await C.consultar(C.cliente.from('perfis_acesso').select('id,nome,funcoes,conhecidas,padrao').eq('id', resp.perfil_id).maybeSingle());
+        } catch (e5) {
+          if (e5 && e5.rede) throw e5;
+          p = await C.consultar(C.cliente.from('perfis_acesso').select('id,nome,funcoes').eq('id', resp.perfil_id).maybeSingle());
+        }
         // perfil criado que não dá para ler: tela mínima (só o mapa), nunca tudo
         resp.perfil_acesso = p || { id: resp.perfil_id, nome: 'Perfil de acesso', funcoes: [] };
       } catch (e3) {
@@ -140,14 +242,19 @@
   function aplicar(resp) {
     var esc = ocultas(resp);
     var ids = [];
-    FUNCOES.forEach(function (f) { if (esc.indexOf(f.chave) !== -1) ids = ids.concat(f.ids); });
     var regras = [];
+    FUNCOES.forEach(function (f) {
+      if (esc.indexOf(f.chave) === -1) return;
+      ids = ids.concat(f.ids);
+      f.sel.forEach(function (x) { regras.push(x); });
+    });
     ids.forEach(function (id) { regras.push('#' + id, '[data-acao="' + id + '"]'); });
     // seções do menu Ferramentas que ficam sem nenhum item visível
     Array.prototype.forEach.call(document.querySelectorAll('#menu-ferramentas .menu-secao[data-secao]'), function (s) {
       var itens = Array.prototype.filter.call(s.querySelectorAll('.menu-secao-itens > .menu-item'), function (i) { return !i.classList.contains('atalho-menu'); });
       if (itens.length && itens.every(function (i) { return i.id && ids.indexOf(i.id) !== -1; })) regras.push('#menu-ferramentas .menu-secao[data-secao="' + s.getAttribute('data-secao') + '"]');
     });
+    if (ids.indexOf('btn-encerrar') !== -1 && ids.indexOf('btn-excluir-op') !== -1) regras.push('#menu-zona-perigo');
     var st = document.getElementById('estilo-perfil-funcoes');
     if (!st) { st = document.createElement('style'); st.id = 'estilo-perfil-funcoes'; document.head.appendChild(st); }
     st.textContent = regras.length ? regras.join(',\n') + ' { display: none !important; }' : '';
@@ -160,11 +267,12 @@
     var UI = raiz.UI, el = UI.el;
     var criados = Array.isArray(perfisCriados) ? perfisCriados : [];
     var atual = r.perfil_id && criados.some(function (p) { return p.id === r.perfil_id; }) ? 'c:' + r.perfil_id : perfilDe(r);
-    var marcadas = atual === 'personalizado' ? (r.funcoes_ocultas || []).slice() : [];
+    var marcadas = atual === 'personalizado' ? traduzir(r.funcoes_ocultas || []) : [];
     function escondidasDe(valor) {
       if (valor.indexOf('c:') === 0) {
         var pc = criados.filter(function (p) { return 'c:' + p.id === valor; })[0];
-        return CHAVES.filter(function (c) { return !pc || pc.funcoes.indexOf(c) === -1; });
+        var v = pc ? visiveisDoPerfil(pc) : [];
+        return CHAVES.filter(function (c) { return v.indexOf(c) === -1; });
       }
       return valor === 'personalizado' ? marcadas : PERFIS[valor].ocultas;
     }
@@ -223,5 +331,5 @@
   }
 
   raiz.PerfilFuncoes = { FUNCOES: FUNCOES, PERFIS: PERFIS, MODELOS: MODELOS, CHAVES: CHAVES, ocultas: ocultas, visiveis: visiveis, ve: ve, aplicar: aplicar,
-    nomePerfil: nomePerfil, carregarResponsavel: carregarResponsavel, abrirEditor: abrirEditor };
+    SO_ADMIN: SO_ADMIN, MODULOS: MODULOS, ACOES: ACOES, ANTIGAS: ANTIGAS, SEMPRE_ANTES: SEMPRE_ANTES, traduzir: traduzir, visiveisDoPerfil: visiveisDoPerfil, nomePerfil: nomePerfil, carregarResponsavel: carregarResponsavel, abrirEditor: abrirEditor };
 })(typeof window !== 'undefined' ? window : globalThis);

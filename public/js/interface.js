@@ -288,11 +288,30 @@
    * Tela do jeito de quem usa (guardada neste aparelho; não muda nada para os outros nem no servidor):
    * tamanho do texto, quais botões ficam no topo e em que ordem (o resto fica em Ferramentas),
    * e canto do painel de grupos no mapa.
-   * O modo "Personalizar tela" (js/personalizar.js) muda isto arrastando os botões.
+   * O modo Layout (js/personalizar.js) muda isto arrastando os botões; `layout` guarda as áreas, o lado e a largura da lista e a barra do mapa.
    */
   var CHAVE_APARENCIA = 'gbs-aparencia';
   var FONTES = { minimo: 'Mínimo', menor: 'Menor', normal: 'Normal', maior: 'Maior', grande: 'Grande' };
-  var LETRAS = { industrial: 'Industrial', tecnica: 'Técnica', sistema: 'Do aparelho' };
+  var LETRAS = { tecnica: 'Técnica (padrão)', industrial: 'Industrial', sistema: 'Do aparelho' };
+  // Layout do painel (workspace): em que área fica cada botão, lado e largura da lista, posição da barra do mapa.
+  // { v: 2, zonas: { topo: [ids], participantes: [ids], mapa: [ids] }, lateralLado: 'direita'|'esquerda', lateralLarg: px|null,
+  //   barraMapa: { lado: 'direita'|'esquerda', y: 0..1 } }. Sem "zonas" = áreas no padrão da página.
+  var ZONAS_LAYOUT = ['topo', 'participantes', 'mapa'];
+  function lerLayout(l) {
+    if (!l || typeof l !== 'object' || l.v !== 2) return null;
+    var r = { v: 2, zonas: null, lateralLado: l.lateralLado === 'esquerda' ? 'esquerda' : 'direita',
+      lateralLarg: typeof l.lateralLarg === 'number' && isFinite(l.lateralLarg) ? Math.round(Math.max(220, Math.min(900, l.lateralLarg))) : null,
+      barraMapa: { lado: l.barraMapa && l.barraMapa.lado === 'esquerda' ? 'esquerda' : 'direita',
+        y: l.barraMapa && typeof l.barraMapa.y === 'number' && isFinite(l.barraMapa.y) ? Math.max(0, Math.min(1, l.barraMapa.y)) : 0 } };
+    if (l.zonas && typeof l.zonas === 'object') {
+      var vistos = {};
+      r.zonas = {};
+      ZONAS_LAYOUT.forEach(function (z) {
+        r.zonas[z] = listaTexto(l.zonas[z]).filter(function (id) { if (vistos[id]) return false; vistos[id] = true; return true; }).slice(0, 60);
+      });
+    }
+    return r;
+  }
   var POSICOES_GRUPOS = { topright: 'Canto superior direito', topleft: 'Canto superior esquerdo', bottomright: 'Canto inferior direito', bottomleft: 'Canto inferior esquerdo' };
   var LADOS_ACOES = { topo: 'No topo', direita: 'Lateral direita' };
   function listaTexto(v) { return Array.isArray(v) ? v.filter(function (x) { return typeof x === 'string'; }) : []; }
@@ -300,9 +319,12 @@
     var v;
     try { v = JSON.parse(localStorage.getItem(CHAVE_APARENCIA) || 'null') || {}; } catch (e) { v = {}; }
     if (typeof v !== 'object') v = {};
+    var lay = lerLayout(v.layout);
     return {
       fonte: FONTES[v.fonte] ? v.fonte : 'normal',
-      letra: LETRAS[v.letra] ? v.letra : 'industrial',
+      // A letra escolhida só vale a partir do layout novo (1.24.0): antes, "industrial" era gravada sem a pessoa escolher.
+      letra: lay && LETRAS[v.letra] ? v.letra : 'tecnica',
+      layout: lay,   // null = o layout padrão (workspace, js/personalizar.js)
       topo: Array.isArray(v.topo) ? listaTexto(v.topo) : null,   // null = o padrão da página
       gruposPos: POSICOES_GRUPOS[v.gruposPos] ? v.gruposPos : 'topright',
       acoesLado: LADOS_ACOES[v.acoesLado] ? v.acoesLado : 'topo',
@@ -314,7 +336,7 @@
   var ouvintes = [];
   function gravarAparencia(v) {
     try {
-      localStorage.setItem(CHAVE_APARENCIA, JSON.stringify({ fonte: v.fonte, letra: v.letra, topo: v.topo, gruposPos: v.gruposPos, acoesLado: v.acoesLado, topoOculto: v.topoOculto }));
+      localStorage.setItem(CHAVE_APARENCIA, JSON.stringify({ fonte: v.fonte, letra: v.letra, topo: v.topo, gruposPos: v.gruposPos, acoesLado: v.acoesLado, topoOculto: v.topoOculto, layout: v.layout || { v: 2 } }));
     } catch (e) { /* sem armazenamento: vale só até recarregar */ memoria = v; }
     aplicarAparencia(v);
   }
@@ -323,9 +345,9 @@
   function aplicarAparencia(v) {
     v = v || atual();
     document.documentElement.setAttribute('data-fonte', v.fonte);
-    document.documentElement.setAttribute('data-letra', v.letra || 'industrial');
+    document.documentElement.setAttribute('data-letra', v.letra || 'tecnica');
     document.documentElement.classList.toggle('topo-oculto', Boolean(v.topoOculto));
-    document.documentElement.classList.toggle('acoes-lado-direita', v.acoesLado === 'direita');
+    document.documentElement.classList.remove('acoes-lado-direita');
     ouvintes.forEach(function (f) { try { f(v); } catch (e) { /* um ouvinte com erro não para os outros */ } });
   }
   function mudar(fn) { var v = atual(); fn(v); gravarAparencia(v); }
@@ -333,7 +355,7 @@
     ler: atual,
     fontes: FONTES,
     letras: LETRAS,
-    definirLetra: function (l) { mudar(function (v) { v.letra = LETRAS[l] ? l : 'industrial'; }); },
+    definirLetra: function (l) { mudar(function (v) { v.letra = LETRAS[l] ? l : 'tecnica'; if (!v.layout) v.layout = lerLayout({ v: 2 }); }); },
     posicoesGrupos: POSICOES_GRUPOS,
     definirFonte: function (f) { mudar(function (v) { v.fonte = FONTES[f] ? f : 'normal'; }); },
     // Botões do topo (ids na ordem). padrao: os ids que a página põe no topo quando não há escolha.
@@ -349,12 +371,16 @@
     posicaoGrupos: function () { return atual().gruposPos; },
     // Botões de ação: no topo ou numa coluna à direita do mapa (só em tela de tablet ou maior)
     ladosAcoes: LADOS_ACOES,
-    acoesLado: function () { return atual().acoesLado; },
+    acoesLado: function () { return 'topo'; },   // 1.24.0: a coluna de ações à direita virou a barra do mapa (layout)
     definirAcoesLado: function (l) { mudar(function (v) { v.acoesLado = LADOS_ACOES[l] ? l : 'topo'; }); },
     // Cabeçalho recolhido: ganha altura para o mapa (um botão ▼ no topo traz de volta)
     topoOculto: function () { return atual().topoOculto; },
     definirTopoOculto: function (b) { mudar(function (v) { v.topoOculto = b === true; }); },
-    restaurar: function () { memoria = null; gravarAparencia({ fonte: 'normal', letra: 'industrial', topo: null, gruposPos: 'topright', acoesLado: 'topo', topoOculto: false }); },
+    restaurar: function () { memoria = null; gravarAparencia({ fonte: 'normal', letra: 'tecnica', topo: null, gruposPos: 'topright', acoesLado: 'topo', topoOculto: false, layout: { v: 2 } }); },
+    // Layout do painel (js/personalizar.js). layout() sempre devolve um objeto (sem escolha = padrão, zonas null).
+    layout: function () { return atual().layout || lerLayout({ v: 2 }); },
+    definirLayout: function (fn) { mudar(function (v) { var l = v.layout || lerLayout({ v: 2 }); fn(l); v.layout = lerLayout(l); }); },
+    restaurarLayout: function () { mudar(function (v) { v.layout = lerLayout({ v: 2 }); v.gruposPos = 'topright'; v.acoesLado = 'topo'; v.topo = null; }); },
     aoMudar: function (f) { ouvintes.push(f); },
     aplicar: function () { aplicarAparencia(); },
   };

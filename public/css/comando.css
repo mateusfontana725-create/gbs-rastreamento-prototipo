@@ -2100,90 +2100,25 @@ body.janela-dashboard { min-height: 100vh; margin: 0; background: var(--fundo); 
 html[data-tema="claro"] .modal :is(.opcao-modo, .opcao-resultado, .vit-onde):has(input:checked) { background: rgba(245, 158, 11, .14); }
 
 /* =====================================================================
- * Personalizar tela (js/personalizar.js)
+ * Layout: cabeçalho que rola e cantos do painel de grupos (o resto está em LAYOUT PERSONALIZÁVEL, no fim)
  * ===================================================================== */
-.fora-do-topo, .menu-item.no-topo, .menu-item.fora-do-menu { display: none !important; }
 /* Topo com muitos botões: no computador rola de lado em vez de empurrar o título; no celular a faixa também rola */
 .acoes-topo { flex: 0 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .acoes-topo::-webkit-scrollbar { display: none; }
 @media (max-width: 860px) {
   .acoes-topo { grid-auto-columns: minmax(54px, 1fr); }
+  body.personalizando .acoes-topo { grid-auto-flow: row; grid-template-columns: repeat(auto-fill, minmax(54px, 1fr)); row-gap: 10px; }
 }
-body.personalizando .acoes-topo { flex-wrap: wrap; }
-@media (max-width: 860px) { body.personalizando .acoes-topo { grid-auto-flow: row; grid-template-columns: repeat(auto-fill, minmax(54px, 1fr)); row-gap: 10px; } }
-body.personalizando .acoes-topo { overflow: visible; outline: 1px dashed var(--acento); outline-offset: 3px; border-radius: var(--raio); padding: 2px; }
-body.personalizando .acoes-topo.pers-alvo { outline-style: solid; background: rgba(245, 158, 11, .08); }
-body.personalizando .acoes-topo .btn-acao-topo { position: relative; cursor: grab; touch-action: none; border-style: dashed; border-color: var(--acento); }
-body.personalizando .acoes-topo .btn-acao-topo:active { cursor: grabbing; }
-body.personalizando .acoes-topo .btn-acao-topo[hidden] { display: inline-flex !important; opacity: .5; }
-.pers-tirar {
-  position: absolute; top: -7px; right: -7px; z-index: 2; width: 20px; height: 20px; display: grid; place-items: center;
-  border-radius: 50%; background: var(--perigo); color: #fff; font-size: .85rem; font-weight: 700; line-height: 1; cursor: pointer;
-  box-shadow: 0 0 0 2px var(--barra);
-}
-@media (pointer: coarse) { .pers-tirar { width: 24px; height: 24px; top: -9px; right: -9px; } }
-.pers-origem { opacity: .3; }
-.pers-marcador { flex: none; align-self: stretch; width: 4px; min-height: 32px; border-radius: 2px; background: var(--acento); box-shadow: 0 0 0 3px rgba(245, 158, 11, .25); }
-.pers-fantasma {
-  position: fixed; left: 0; top: 0; z-index: 4000; pointer-events: none; display: inline-flex; align-items: center; gap: 8px;
-  padding: 8px 12px; border-radius: var(--raio); background: var(--superficie-3); color: var(--texto); border: 1px solid var(--acento);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, .5); font-weight: 700; font-size: .85rem; white-space: nowrap;
-}
-.pers-fantasma small { font-weight: 600; color: var(--acento); }
-.pers-fantasma-tirar { border-color: var(--perigo); }
-.pers-fantasma-tirar small { color: var(--perigo-texto); }
-body.pers-arrastando, body.pers-arrastando * { cursor: grabbing !important; user-select: none; -webkit-user-select: none; }
-
-.pers-painel {
-  position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 2400; width: min(980px, calc(100vw - 24px));
-  display: block; padding: 0 0 12px; max-height: 64vh; max-height: 64dvh; overflow: auto; overscroll-behavior: contain;
-  background: var(--superficie); border: 1px solid var(--borda-forte); border-top: 3px solid var(--acento); border-radius: var(--raio);
-  box-shadow: 0 18px 48px rgba(0, 0, 0, .6);
-}
-.pers-painel.pers-alvo { border-color: var(--perigo); box-shadow: 0 0 0 3px rgba(239, 68, 68, .35), 0 18px 48px rgba(0, 0, 0, .6); }
-.pers-cabeca { display: flex; align-items: center; gap: 8px; position: sticky; top: 0; z-index: 2; padding: 12px 14px; margin-bottom: 12px;
-  background: var(--superficie); border-bottom: 1px solid var(--borda); }
-.pers-corpo { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; align-items: start; padding: 0 14px; }
-.pers-cabeca strong { flex: 1 1 auto; font-family: var(--fonte-titulo); text-transform: uppercase; letter-spacing: .06em; font-size: .95rem; flex-wrap: wrap; }
-.pers-cabeca .dica-texto { flex-basis: 100%; text-transform: none; font-family: var(--fonte); letter-spacing: 0; font-weight: 400; }
-.pers-bloco { display: grid; gap: 8px; min-width: 0; padding: 12px; border: 1px solid var(--borda); border-radius: var(--raio); background: var(--superficie-2); }
-.pers-bloco-bandeja { grid-column: 1 / -1; order: -1; }
-.pers-corpo > .pers-bloco:first-child { grid-column: span 2; }
-.pers-fonte .seg-opcao { padding: 0 8px; font-size: .8rem; }
-.pers-rotulo { font-size: .76rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--texto-2); }
-.pers-bandeja { display: flex; flex-wrap: wrap; gap: 6px; min-height: 52px; padding: 8px; border: 1px dashed var(--borda-forte); border-radius: var(--raio); background: var(--fundo); }
-.pers-chip {
-  display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 8px 0 10px; cursor: grab; touch-action: none;
-  border: 1px solid var(--borda-forte); border-radius: 999px; background: var(--superficie); color: var(--texto); font-size: .8rem; font-weight: 600;
-}
-.pers-chip:hover, .pers-chip:focus-visible { border-color: var(--acento); outline: none; }
-.pers-chip .ico-acao, .pers-chip .ico-camera { font-size: .95rem; }
-.pers-mais { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--superficie-3); color: var(--acento); font-weight: 800; }
-.pers-fonte { min-width: 0; }
-.pers-fonte .seg-opcao { min-height: 36px; padding: 0 10px; }
-.pers-cantos { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; width: 84px; height: 60px; padding: 4px; border-radius: 6px; background: var(--fundo); border: 1px solid var(--borda); }
-.pers-canto { border: 1px dashed var(--borda-forte); border-radius: 3px; background: transparent; cursor: pointer; padding: 0; }
-.pers-canto[aria-checked="true"] { background: var(--acento); border-style: solid; border-color: var(--acento); }
-.pers-canto:focus-visible { outline: 2px solid var(--acento); outline-offset: 1px; }
-body.personalizando .controle-grupos { cursor: grab; touch-action: none; outline: 2px dashed var(--acento); outline-offset: 2px; }
 body.personalizando .controle-grupos[hidden] { display: block !important; min-width: 120px; min-height: 36px; }
-body.personalizando .controle-grupos[hidden]::before { content: "⚑ Grupos"; display: block; padding: 8px 12px; font-weight: 700; font-size: .8rem; }
+body.personalizando .controle-grupos[hidden]::before { content: "⚑ Grupos"; display: block; padding: 8px 12px; font-weight: 600; font-size: .8rem; }
 body.personalizando .controle-grupos[hidden] > * { display: none; }
 .pers-alvos-cantos { position: absolute; inset: 0; z-index: 900; pointer-events: none; }
-.pers-alvo-canto { position: absolute; width: 34%; height: 34%; border: 2px dashed rgba(245, 158, 11, .6); border-radius: 12px; background: rgba(245, 158, 11, .06); }
-.pers-alvo-canto.ativo { border-style: solid; border-color: var(--acento); background: rgba(245, 158, 11, .2); }
+.pers-alvo-canto { position: absolute; width: 34%; height: 34%; border: 2px dashed color-mix(in srgb, var(--acento) 60%, transparent); border-radius: var(--raio); background: color-mix(in srgb, var(--acento) 6%, transparent); }
+.pers-alvo-canto.ativo { border-style: solid; border-color: var(--acento); background: color-mix(in srgb, var(--acento) 18%, transparent); }
 .pers-alvo-canto.pers-canto-topleft { top: 10px; left: 10px; }
 .pers-alvo-canto.pers-canto-topright { top: 10px; right: 10px; }
 .pers-alvo-canto.pers-canto-bottomleft { bottom: 10px; left: 10px; }
 .pers-alvo-canto.pers-canto-bottomright { bottom: 10px; right: 10px; }
-@media (max-width: 760px) {
-  .pers-painel { left: 0; right: 0; bottom: 0; transform: none; width: 100%; border-radius: 14px 14px 0 0; border-left: 0; border-right: 0; border-bottom: 0;
-    padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); max-height: 60vh; max-height: 60dvh; }
-  .pers-corpo { grid-template-columns: 1fr 1fr; padding: 0 10px; }
-  .pers-corpo > .pers-bloco:nth-child(-n+2) { grid-column: 1 / -1; }
-  .pers-letra .seg-opcao { padding: 0 6px; font-size: .75rem; }
-  .pers-fonte .seg-opcao { padding: 0 6px; font-size: .72rem; }
-}
 /* Cadastro da operação: seções em cartão, como as linhas do POA/POD */
 .modal .cad-secao { padding: 14px; border: 1px solid var(--borda); border-radius: var(--raio); background: var(--superficie-2); }
 .modal .cad-secao-titulo { margin: 0 0 10px; padding: 0; border: 0; font-size: .72rem; font-weight: 700; letter-spacing: .1em; color: var(--texto-3); }
@@ -3709,3 +3644,226 @@ html[data-tema="claro"] .k9-cartao, html[data-tema="claro"] .k9-numero, html[dat
 .k9-apk-qr svg { display: block; width: 100%; height: auto; }
 .k9-apk-passos { padding-left: 20px; margin: 8px 0; }
 .k9-apk-passos li { margin: 4px 0; }
+
+/* =====================================================================
+ * LAYOUT PERSONALIZÁVEL (workspace, 1.24.0 — js/personalizar.js)
+ * Áreas: cabeçalho (#acoes-topo), participantes (#acoes-participantes) e barra do mapa (#acoes-mapa).
+ * --esq / --dir = quanto a lista ocupa de cada lado do mapa (tudo que flutua sobre o mapa usa estes dois).
+ * ===================================================================== */
+.painel-corpo { --esq: 0px; --dir: 0px; --barra-mapa-larg: 0px; }
+@media (min-width: 861px), (orientation: landscape) and (max-height: 540px) {
+  body:not(.lateral-oculta):not(.gaveta) .painel-corpo { --dir: var(--larg-lateral); }
+}
+@media (min-width: 861px) {
+  /* lista à esquerda: a grade inverte e tudo o que encostava na lista acompanha */
+  body.lateral-esquerda:not(.gaveta) .painel-corpo { grid-template-columns: var(--larg-lateral) minmax(0, 1fr); }
+  body.lateral-esquerda:not(.gaveta) .painel-corpo > #mapa { grid-column: 2; grid-row: 1; }
+  body.lateral-esquerda:not(.gaveta) .painel-corpo > .lateral { grid-column: 1; grid-row: 1; border-left: 0; border-right: 1px solid var(--borda-forte); }
+  body.lateral-esquerda.lateral-oculta:not(.gaveta) .painel-corpo { grid-template-columns: 0px minmax(0, 1fr); }
+  body.lateral-esquerda:not(.lateral-oculta):not(.gaveta) .painel-corpo { --esq: var(--larg-lateral); --dir: 0px; }
+  body.lateral-esquerda:not(.gaveta) .btn-reabrir { right: auto; left: 10px; }
+  body:not(.gaveta) .ficha { right: var(--dir); width: min(400px, calc(100% - var(--esq) - var(--dir))); }
+  body:not(.gaveta) .central { left: var(--esq); }
+  body:not(.lateral-oculta) .camadas-mapa { right: calc(var(--dir) + var(--barra-mapa-larg) + 18px); }
+  body:not(.lateral-oculta) #alerta-cmd.alerta-painel { right: calc(var(--dir) + 12px); }
+  body:not(.lateral-oculta) .pilha-topo {
+    left: calc(var(--esq) + (100% - var(--esq) - var(--dir)) / 2);
+    width: min(680px, calc(100% - var(--esq) - var(--dir) - 2 * var(--barra-mapa-larg) - 220px));
+  }
+  .meteo-painel { left: calc(var(--esq) + 10px); }
+  .filtro-mapa { left: calc(var(--esq) + 56px); }
+  .barra-apoio { left: calc(var(--esq) + (100% - var(--esq) - var(--dir)) / 2); width: min(560px, calc(100% - var(--esq) - var(--dir) - 120px)); }
+}
+.camadas-mapa.ancorado-esq { align-items: flex-start; }
+
+/* ---------- Originais que deram lugar a uma cópia numa área -------------- */
+.ws-fora { display: none !important; }
+.fora-do-topo { display: none !important; }
+/* o ✕ do filtro (dia/pessoa) continua no canto do mapa quando há filtro; o botão "Dia" vive na área escolhida */
+.filtro-mapa:not(:has(#foco-sair)) { display: none; }
+/* no menu Ferramentas, some o que já está numa área visível (volta quando a área não está na tela) */
+#menu-ferramentas .menu-item[data-ws-zona="topo"],
+body:not(.gaveta):not(.lateral-oculta) #menu-ferramentas .menu-item[data-ws-zona="participantes"],
+body:not(.gaveta) #menu-ferramentas .menu-item[data-ws-zona="mapa"] { display: none; }
+
+/* ---------- Área: barra da coluna Participantes ------------------------- */
+.acoes-participantes { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+.acoes-participantes.zona-vazia { display: none; }
+.acoes-participantes .btn-acao-topo, .acoes-mapa .btn-acao-topo { position: relative; }
+.acoes-participantes .btn-acao-topo {
+  flex: 1 1 auto; min-height: 32px; padding: 0 9px; gap: 6px; justify-content: flex-start;
+  font-size: .78rem; letter-spacing: 0; text-transform: none;
+}
+.acoes-participantes .btn-acao-topo .ico-acao { font-size: .9rem; }
+.acoes-participantes .contador, .acoes-mapa .contador { position: static; margin-left: auto; }
+.zona-extra { font-family: var(--mono); font-size: .68rem; color: var(--texto-3); font-weight: 500; letter-spacing: 0; text-transform: none; }
+.acoes-participantes .zona-extra { margin-left: 2px; }
+
+/* ---------- Área: barra do mapa (vertical, encostada num lado do mapa) --- */
+.barra-mapa {
+  position: absolute; z-index: 1125; top: 10px; right: calc(var(--dir) + 10px);
+  display: flex; flex-direction: column; align-items: stretch; width: 64px; max-height: calc(100% - 20px);
+  background: var(--vidro); border: 1px solid var(--borda-forte); border-radius: var(--raio);
+  box-shadow: var(--sombra);
+}
+.barra-mapa[data-lado="esquerda"] { right: auto; left: calc(var(--esq) + 64px); }
+@media (pointer: coarse) { .barra-mapa[data-lado="esquerda"] { left: calc(var(--esq) + 70px); } }
+.barra-mapa.barra-vazia { display: none; }
+.barra-mapa.arrastando { opacity: .85; box-shadow: 0 0 0 2px var(--acento), var(--sombra); transition: none; }
+.barra-mapa-alca { display: none; }
+.acoes-mapa { display: flex; flex-direction: column; gap: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; min-height: 0; }
+.acoes-mapa::-webkit-scrollbar { display: none; }
+.acoes-mapa .btn-acao-topo {
+  flex: none; width: 100%; min-height: 52px; height: auto; padding: 6px 2px 5px; flex-direction: column; justify-content: center; gap: 3px;
+  border: 0; border-radius: 0; border-bottom: 1px solid var(--borda); background: transparent;
+  font-size: .62rem; line-height: 1.05; white-space: normal; text-align: center; letter-spacing: .01em; text-transform: none;
+}
+.acoes-mapa .btn-acao-topo:last-child { border-bottom: 0; }
+.acoes-mapa .btn-acao-topo:hover { background: var(--superficie-2); }
+.acoes-mapa .btn-acao-topo .ico-acao { font-size: 1rem; height: 18px; line-height: 18px; }
+.acoes-mapa .btn-acao-topo .ico-camadas { width: 18px; height: 18px; }
+.acoes-mapa .btn-acao-topo .zona-extra { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .56rem; }
+.acoes-mapa .btn-acao-topo .contador { position: absolute; top: 3px; right: 3px; margin: 0; }
+.acoes-mapa .btn-acao-topo[aria-pressed="true"], .acoes-mapa .btn-acao-topo.btn-ativo,
+.acoes-mapa .btn-acao-topo.camadas-filtrado { background: transparent; color: var(--acento); box-shadow: inset 3px 0 0 var(--acento); }
+.barra-mapa[data-lado="esquerda"] .acoes-mapa .btn-acao-topo[aria-pressed="true"],
+.barra-mapa[data-lado="esquerda"] .acoes-mapa .btn-acao-topo.btn-ativo { box-shadow: inset -3px 0 0 var(--acento); }
+/* os controles do Leaflet do mesmo lado se afastam da barra (nada fica por cima de nada) */
+.barra-mapa-dir #mapa .leaflet-right { margin-right: calc(var(--barra-mapa-larg) + 8px); }
+.barra-mapa-dir #mapa .leaflet-right .leaflet-control { margin-right: 10px; }
+/* celular/tablet em pé: a barra sai (Camadas, Dia e Tempo estão no menu ☰ Mapa; o resto, em Ferramentas) */
+body.gaveta .barra-mapa { display: none; }
+@media (max-width: 860px) { .barra-mapa { width: 58px; } .acoes-mapa .btn-acao-topo { min-height: 48px; } }
+/* modo Comando (cabeçalho escondido) e modo público seguem valendo */
+body.modo-publico .acoes-zona .btn-zona:not([data-acao="btn-regua"]):not([data-acao="menu-dashboard"]):not([data-acao="btn-camadas"]):not([data-acao="btn-filtro-mapa"]):not([data-acao="opt-meteo"]):not([data-acao="menu-ir-coord"]):not([data-acao="menu-medir"]):not([data-acao="menu-areas"]) { display: none !important; }
+body.modo-publico .acoes-participantes { display: none; }
+
+/* ---------- Largura da lista: borda arrastável -------------------------- */
+.lateral-redim { display: none; }
+@media (min-width: 861px) {
+  body:not(.gaveta):not(.lateral-oculta) .lateral-redim {
+    display: block; position: absolute; z-index: 1130; top: 0; bottom: 0; width: 9px; right: calc(var(--dir) - 5px);
+    cursor: col-resize; touch-action: none; background: transparent;
+  }
+  body.lateral-esquerda:not(.gaveta):not(.lateral-oculta) .lateral-redim { right: auto; left: calc(var(--esq) - 4px); }
+  .lateral-redim::after { content: ""; position: absolute; top: 0; bottom: 0; left: 4px; width: 1px; background: transparent; transition: background-color .12s; }
+  .lateral-redim:hover::after, .lateral-redim:focus-visible::after, .lateral-redim.ativo::after { background: var(--acento); width: 2px; left: 3px; }
+  .lateral-redim:focus-visible { outline: none; }
+  body.redimensionando, body.redimensionando * { cursor: col-resize !important; user-select: none; }
+  body.redimensionando .painel-corpo { transition: none; }
+}
+.lateral-alca-lado { display: none; }
+
+/* ---------- Botão Layout (cadeado) -------------------------------------- */
+.btn-layout .ico-cadeado { position: relative; width: 12px; height: 14px; flex: none; }
+.btn-layout .ico-cadeado::before {   /* corpo */
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 8px; border: 1.5px solid currentColor; border-radius: 1px;
+}
+.btn-layout .ico-cadeado::after {    /* arco: fechado; aberto no modo Layout */
+  content: ""; position: absolute; left: 2px; width: 8px; top: 0; height: 8px; border: 1.5px solid currentColor; border-bottom: 0; border-radius: 4px 4px 0 0;
+}
+.btn-layout[aria-pressed="true"] .ico-cadeado::after { left: 5px; top: -2px; }
+
+/* ---------- Modo Layout (edição) ----------------------------------------- */
+body.personalizando .acoes-zona { position: relative; outline: 1px dashed var(--acento); outline-offset: 3px; border-radius: var(--raio); min-height: 36px; min-width: 64px; }
+body.personalizando .acoes-zona.zona-vazia { display: flex; }
+body.personalizando .acoes-zona::before {
+  content: attr(data-zona-nome); position: absolute; z-index: 3; top: -9px; left: 6px; padding: 0 5px; border-radius: 2px;
+  background: var(--acento); color: var(--acento-texto, #1a1208); font: 600 .6rem/14px var(--fonte); letter-spacing: .02em; pointer-events: none;
+}
+body.personalizando .acoes-topo { overflow: visible; flex-wrap: wrap; }
+body.personalizando .acoes-zona.pers-alvo { outline-style: solid; outline-width: 2px; background: color-mix(in srgb, var(--acento) 10%, transparent); }
+body.personalizando .acoes-zona .btn-acao-topo { cursor: grab; touch-action: none; border-style: dashed; }
+body.personalizando .acoes-zona .btn-acao-topo:active { cursor: grabbing; }
+body.personalizando .acoes-zona .btn-acao-topo[hidden] { display: inline-flex !important; opacity: .45; }
+body.personalizando .barra-mapa { overflow: visible; outline: 0; }
+body.personalizando .barra-mapa .acoes-mapa { overflow: visible; }
+body.personalizando .barra-mapa .acoes-mapa::before { top: -22px; left: 0; }
+body.personalizando .barra-mapa-alca {
+  display: grid; place-items: center; height: 22px; width: 100%; padding: 0; border: 0; border-bottom: 1px solid var(--borda-forte);
+  background: var(--superficie-3); color: var(--texto-2); cursor: grab; touch-action: none;
+}
+body.personalizando .barra-mapa-alca span { width: 18px; height: 8px; background-image: radial-gradient(currentColor 1.2px, transparent 1.3px); background-size: 6px 4px; }
+body.personalizando .barra-mapa.barra-vazia { display: flex; min-height: 90px; }
+@media (min-width: 861px) {
+  body.personalizando:not(.gaveta) .lateral-alca-lado {
+    display: inline-grid; place-items: center; flex: none; width: 30px; height: 30px; padding: 0; cursor: grab; touch-action: none;
+    border: 1px dashed var(--acento); border-radius: var(--raio); background: transparent; color: var(--acento); font-size: 1rem;
+  }
+  body.personalizando:not(.gaveta) .lateral-redim::after { background: var(--acento); width: 2px; left: 3px; }
+}
+.pers-tirar {
+  position: absolute; top: -8px; right: -8px; z-index: 4; width: 18px; height: 18px; display: grid; place-items: center;
+  border-radius: 50%; background: var(--perigo); color: #fff; font: 700 13px/1 var(--fonte); cursor: pointer;
+}
+@media (pointer: coarse) { .pers-tirar { width: 24px; height: 24px; top: -10px; right: -10px; } }
+.pers-origem { opacity: .3; }
+.pers-marcador { flex: none; align-self: stretch; width: 3px; min-height: 30px; border-radius: 1px; background: var(--acento); }
+.pers-marcador.pers-marcador-h { width: auto; height: 3px; min-height: 0; margin: 2px 4px; }
+.pers-fantasma {
+  position: fixed; z-index: 5000; left: 0; top: 0; pointer-events: none; display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 10px; border: 1px solid var(--acento); border-radius: var(--raio); background: var(--superficie-3); color: var(--texto);
+  font-size: .8rem; box-shadow: var(--sombra);
+}
+.pers-fantasma small { color: var(--acento); font-weight: 600; }
+body.pers-arrastando, body.pers-arrastando * { cursor: grabbing !important; user-select: none; -webkit-user-select: none; }
+
+/* quadro do modo Layout: as áreas em listas + opções (embaixo; no celular, folha que rola) */
+.pers-painel {
+  position: fixed; z-index: 3000; left: 50%; bottom: 12px; transform: translateX(-50%); width: min(1060px, calc(100vw - 24px));
+  max-height: min(46vh, 430px); overflow: auto; overscroll-behavior: contain; padding: 0 0 12px;
+  background: var(--superficie); border: 1px solid var(--borda-forte); border-top: 2px solid var(--acento); border-radius: var(--raio);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, .55);
+}
+.pers-cabeca { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 8px; padding: 10px 14px; margin-bottom: 10px; background: var(--superficie); border-bottom: 1px solid var(--borda); }
+.pers-titulo { flex: 1 1 auto; display: grid; gap: 2px; min-width: 0; }
+.pers-titulo strong { font-family: var(--fonte-titulo); font-size: 1rem; font-weight: 600; letter-spacing: -.005em; text-transform: none; }
+.pers-sub { font-size: .76rem; color: var(--texto-3); }
+.pers-areas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; padding: 0 14px; }
+.pers-area { display: grid; gap: 6px; align-content: start; min-width: 0; }
+.pers-lista { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 5px; min-height: 64px; padding: 6px; border: 1px dashed var(--borda-forte); border-radius: var(--raio); background: var(--fundo); }
+.pers-lista.pers-alvo { border-color: var(--acento); border-style: solid; }
+.pers-area-menu .pers-lista { background: transparent; }
+.pers-vazio { font-size: .74rem; color: var(--texto-3); padding: 4px; }
+.pers-chip {
+  display: inline-flex; align-items: center; gap: 5px; min-height: 30px; padding: 0 8px; cursor: grab; touch-action: none;
+  border: 1px solid var(--borda-forte); border-radius: var(--raio); background: var(--superficie-2); color: var(--texto); font: 500 .76rem/1 var(--fonte);
+}
+.pers-chip:hover, .pers-chip:focus-visible { border-color: var(--acento); outline: none; }
+.pers-chip .ico-acao, .pers-chip .ico-camera, .pers-chip .ico-msg { font-size: .85rem; transform: scale(.85); }
+.pers-chip-oculto { opacity: .5; }
+.pers-opcoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px 18px; padding: 14px 14px 0; margin-top: 12px; border-top: 1px solid var(--borda); }
+.pers-opcao { display: grid; gap: 6px; align-content: start; min-width: 0; }
+.pers-opcao input[type="range"] { width: 100%; accent-color: var(--acento); }
+.pers-rotulo { font-size: .72rem; font-weight: 600; color: var(--texto-3); letter-spacing: .02em; }
+.pers-opcao .seg { flex-wrap: wrap; }
+.pers-opcao .seg-opcao { min-height: 32px; padding: 0 9px; font-size: .78rem; }
+.pers-cantos { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; width: 84px; height: 58px; padding: 4px; border-radius: var(--raio); background: var(--fundo); border: 1px solid var(--borda); }
+.pers-canto { border: 1px dashed var(--borda-forte); border-radius: 2px; background: transparent; cursor: pointer; padding: 0; }
+.pers-canto[aria-checked="true"] { background: var(--acento); border-style: solid; border-color: var(--acento); }
+.pers-canto:focus-visible { outline: 2px solid var(--acento); outline-offset: 1px; }
+.pers-escolha {
+  position: fixed; z-index: 3100; display: grid; min-width: 190px; padding: 4px; background: var(--superficie-3);
+  border: 1px solid var(--borda-forte); border-radius: var(--raio); box-shadow: var(--sombra);
+}
+.pers-escolha-item { min-height: 36px; padding: 0 10px; text-align: left; border: 0; border-radius: 2px; background: transparent; color: var(--texto); font: 500 .85rem var(--fonte); cursor: pointer; }
+.pers-escolha-item:hover, .pers-escolha-item:focus-visible { background: var(--superficie-2); outline: none; }
+.pers-escolha-item.atual { color: var(--acento); }
+.pers-escolha-item.atual::after { content: " ✓"; }
+.pers-guias { position: absolute; z-index: 1124; top: 0; bottom: 0; pointer-events: none; }
+.pers-guia { position: absolute; top: 8px; bottom: 8px; width: 3px; background: color-mix(in srgb, var(--acento) 35%, transparent); }
+.pers-guia-esq { left: 4px; } .pers-guia-dir { right: 4px; }
+.pers-guias[data-lado="esquerda"] .pers-guia-esq, .pers-guias[data-lado="direita"] .pers-guia-dir { background: var(--acento); }
+.pers-lados { position: absolute; inset: 0; z-index: 2900; display: grid; grid-template-columns: 1fr 1fr; pointer-events: none; }
+.pers-lado { display: grid; place-items: center; margin: 10px; border: 2px dashed var(--borda-forte); border-radius: var(--raio); color: var(--texto-2); font-weight: 600; background: rgba(0, 0, 0, .25); }
+.pers-lado.ativo { border-color: var(--acento); border-style: solid; color: var(--acento); background: color-mix(in srgb, var(--acento) 12%, transparent); }
+body.personalizando .controle-grupos { cursor: grab; touch-action: none; outline: 2px dashed var(--acento); outline-offset: 2px; }
+@media (max-width: 860px) {
+  .pers-painel { left: 0; right: 0; bottom: 0; transform: none; width: auto; max-height: 58vh; border-radius: var(--raio) var(--raio) 0 0; padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+  .pers-areas { grid-template-columns: 1fr 1fr; }
+  .pers-cabeca { flex-wrap: wrap; }
+  .pers-titulo { flex-basis: 100%; }
+  .pers-cabeca .btn { flex: 1 1 auto; }
+  body.personalizando.gaveta .barra-mapa { display: none; }
+}
+@media (max-width: 420px) { .pers-areas { grid-template-columns: 1fr; } }

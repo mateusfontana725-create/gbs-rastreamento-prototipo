@@ -1,0 +1,374 @@
+/* =====================================================================
+ * Rastreamento GBS — identidade visual (1.24.0)
+ * Carregado por ÚLTIMO em todas as páginas (painel, participante, dashboard, treino de cães): só aparência.
+ *
+ * Direção: instrumento de campo / carta topográfica.
+ *  - Superfícies em carvão com um toque de oliva (não o azul-ardósia genérico), texto cor de papel.
+ *  - UM acento: laranja de sinalização, só para o que está ligado, selecionado ou é a ação principal.
+ *    Vermelho fica para o crítico; âmbar para alerta; verde/vermelho/ciano seguem sendo as cores de identificação.
+ *  - Tipografia IBM Plex: Condensed nos títulos (sem caixa-alta, tracking justo), Sans no texto, Mono nos números;
+ *    algarismos tabulares em toda parte (coordenadas, horários e contagens alinham).
+ *  - Um só raio (3 px), divisórias de 1 px em vez de caixas dentro de caixas, uma sombra curta só no que flutua.
+ *  - Sem fundo quadriculado, sem gradientes, sem faixas decorativas.
+ * ===================================================================== */
+
+@font-face { font-family: "IBM Plex Sans"; font-style: normal; font-weight: 400; font-display: swap; src: url("../vendor/fontes/ibm-plex-sans-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Sans"; font-style: normal; font-weight: 500; font-display: swap; src: url("../vendor/fontes/ibm-plex-sans-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Sans"; font-style: normal; font-weight: 600; font-display: swap; src: url("../vendor/fontes/ibm-plex-sans-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Sans"; font-style: normal; font-weight: 700 900; font-display: swap; src: url("../vendor/fontes/ibm-plex-sans-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Sans Condensed"; font-style: normal; font-weight: 500; font-display: swap; src: url("../vendor/fontes/ibm-plex-sans-condensed-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Sans Condensed"; font-style: normal; font-weight: 600; font-display: swap; src: url("../vendor/fontes/ibm-plex-sans-condensed-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Sans Condensed"; font-style: normal; font-weight: 700 900; font-display: swap; src: url("../vendor/fontes/ibm-plex-sans-condensed-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url("../vendor/fontes/ibm-plex-mono-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 500; font-display: swap; src: url("../vendor/fontes/ibm-plex-mono-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 600 900; font-display: swap; src: url("../vendor/fontes/ibm-plex-mono-latin-600-normal.woff2") format("woff2"); }
+
+/* ---------- Tokens: tema escuro (padrão) ------------------------------ */
+:root {
+  --fundo: #0f110e;
+  --superficie: #151814;
+  --superficie-2: #1b1f1a;
+  --superficie-3: #232821;
+  --texto: #ece9e1;
+  --texto-2: #b9b6ac;
+  --texto-3: #8f8d84;
+  --borda: rgba(236, 233, 225, .09);
+  --borda-forte: rgba(236, 233, 225, .19);
+  --barra: #0b0d0a;
+  --barra-texto: #ece9e1;
+  --vidro: rgba(21, 24, 20, .95);
+  --realce: rgba(236, 233, 225, .05);        /* hover discreto */
+
+  --acento: #ff7a1a;                         /* laranja de sinalização: ligado, selecionado, ação principal */
+  --acento-forte: #ff9447;
+  --acento-texto: #160c03;                   /* texto sobre o acento */
+  --acento-tinta: rgba(255, 122, 26, .12);   /* fundo de selecionado */
+  --primaria: #ff7a1a;
+  --primaria-escura: #e5650a;
+
+  --raio: 3px;
+  --sombra: 0 1px 0 rgba(0, 0, 0, .35), 0 6px 16px rgba(0, 0, 0, .38);
+  --fonte: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --fonte-titulo: "IBM Plex Sans Condensed", "Roboto Condensed", "Arial Narrow", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+/* Letra: Técnica (IBM Plex, padrão), Industrial (Barlow, a de antes), Do aparelho */
+html[data-letra="industrial"] {
+  --fonte: "Barlow", "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --fonte-titulo: "Barlow Condensed", "IBM Plex Sans Condensed", "Roboto Condensed", "Arial Narrow", system-ui, sans-serif;
+}
+
+/* ---------- Tokens: tema claro (papel) -------------------------------- */
+html[data-tema="claro"] {
+  --fundo: #e9e6dc;
+  --superficie: #fbfaf6;
+  --superficie-2: #f2f0e8;
+  --superficie-3: #e4e1d6;
+  --texto: #1a1c17;
+  --texto-2: #3f423a;
+  --texto-3: #686a60;
+  --borda: rgba(26, 28, 23, .12);
+  --borda-forte: rgba(26, 28, 23, .26);
+  --barra: #f2f0e8;
+  --barra-texto: #1a1c17;
+  --vidro: rgba(251, 250, 246, .96);
+  --realce: rgba(26, 28, 23, .05);
+  --acento: #c95400;
+  --acento-forte: #a94600;
+  --acento-texto: #ffffff;
+  --acento-tinta: rgba(201, 84, 0, .10);
+  --primaria: #c95400;
+  --primaria-escura: #a94600;
+  --sombra: 0 1px 0 rgba(26, 28, 23, .08), 0 6px 16px rgba(26, 28, 23, .12);
+}
+
+/* ---------- Base -------------------------------------------------------- */
+html body { background-image: none; font-family: var(--fonte); font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
+html[data-tema="claro"] body { background-image: none; }
+::selection { background: var(--acento); color: var(--acento-texto); }
+code, kbd, samp, .mono { font-variant-numeric: tabular-nums slashed-zero; }
+
+/* Caixa-alta só onde é função (código de acesso, botões gigantes do participante, alertas de emergência).
+   O resto em caixa normal: a hierarquia vem do peso e do tamanho, não da caixa nem do espaçamento. */
+:is(
+  .marca h1,
+  .secao h2,
+  .lateral-cabeca h2,
+  .modal h2,
+  .titulo-secao,
+  .rotulo,
+  .painel-topo .titulo-op strong,
+  .op-destaque .val,
+  .tela-centro .cartao-login h1,
+  .btn,
+  .selo,
+  .marca small,
+  .pilula-conexao,
+  .legenda summary,
+  .ficha-bloco h3,
+  .dados dt,
+  .tabela-hist th,
+  .op-destaque .rot,
+  .status-cx .rot,
+  .bolha-topo,
+  .menu-cabeca strong,
+  .menu-grupo h3,
+  .tag-sem-local,
+  .ficha-mais > summary,
+  .cmd-rapidos-rotulo,
+  .conversa-cabeca h2,
+  .visao-3d-cabeca h2,
+  .nav-rotulo,
+  .controle-grupos summary,
+  .diario-dia,
+  .rel-bloco h3,
+  .secao-form > .secao-titulo,
+  .kv dt,
+  .icones-titulo,
+  .camadas-rotulo,
+  .menu-grupo-titulo,
+  .camadas-botao,
+  .camadas-cabeca strong,
+  .camadas-secao h4,
+  .nova-vitimas > summary,
+  .nova-vitima-topo strong,
+  .info-ponto-rotulo,
+  .legenda-det > summary,
+  .legenda-titulo,
+  .menu-tema-rotulo,
+  .meteo-selo,
+  .meteo-stat span,
+  .dash-kpi-rotulo,
+  .dash-cab,
+  .dash-rotulo-regiao span,
+  .dash-pop-status,
+  .cad-secao-titulo,
+  .dash-chip,
+  .dash-sub h4,
+  .btn-link-camadas,
+  .grupo-camadas h5,
+  .btn-meteo-mapa,
+  .acoes-topo .btn-acao-topo .rotulo-acao,
+  .menu-secao-titulo,
+  .ficha-aba,
+  .ficha-dados dt,
+  .ficha-sub h3,
+  .ficha-hist-det > summary,
+  .tabela-pod th,
+  .painel-prazos-titulo,
+  .detalhe-tipo,
+  .detalhe-fato dt,
+  .detalhe-secao > h3,
+  .poa-soma-rotulo,
+  .passagem-rotulo,
+  .modal :is(fieldset.bloco-form,
+  fieldset.grupo-gps,
+  fieldset.legenda-edicao) > legend,
+  .convites-titulo,
+  .etiqueta-topo,
+  .modo-seletor button,
+  .sci2-menu-minha small,
+  .sci2-olho,
+  .sci2-bloco-topo h3,
+  .sci2-fn-nome small,
+  .sci2-tabela th,
+  .sci2-vit-col-topo,
+  .acesso-sub,
+  .info-ponto-titulo,
+  .menu-mapa-botao,
+  .dash-det-conta,
+  .sci2-kb-topo strong,
+  .sci2-menu-secao,
+  .sci2-kb-tipo,
+  .rel-grupo-titulo,
+  .pz-titulo,
+  .te-bloco h3,
+  .tutorial-contador,
+  .pf-grupo legend,
+  .k9-etapa,
+  .pa-quadro .pa-grupo,
+  .pa-grade .pa-grupo
+) { text-transform: none; letter-spacing: 0; }
+
+/* Títulos: condensada, peso firme, tracking levemente negativo */
+.marca h1, .secao h2, .lateral-cabeca h2, .modal h2, .titulo-secao,
+.painel-topo .titulo-op strong, .op-destaque .val, .tela-centro .cartao-login h1,
+.conversa-cabeca h2, .visao-3d-cabeca h2, .ficha-cabeca h2, .menu-cabeca strong, .pers-titulo strong {
+  font-family: var(--fonte-titulo); font-weight: 600; letter-spacing: -.005em; text-transform: none;
+}
+/* Rótulos pequenos de seção: texto secundário em peso médio (sem caixa-alta espaçada) */
+.rotulo, .ficha-bloco h3, .dados dt, .ficha-dados dt, .kv dt, .detalhe-fato dt, .ficha-sub h3, .menu-grupo h3, .menu-grupo-titulo,
+.camadas-rotulo, .grupo-camadas h5, .rel-grupo-titulo, .pz-titulo, .te-bloco h3, .dash-cab, .dash-sub h4, .dash-kpi-rotulo,
+.painel-prazos-titulo, .detalhe-tipo, .passagem-rotulo, .menu-tema-rotulo, .convites-titulo, .acesso-sub, .icones-titulo, .cmd-rapidos-rotulo,
+.secao-form > .secao-titulo, .tabela-hist th, .tabela-pod th, .sci2-tabela th, .meteo-stat span, .info-ponto-rotulo, .info-ponto-titulo {
+  font-family: var(--fonte); font-weight: 600; font-size: .75rem; letter-spacing: .005em; color: var(--texto-3);
+}
+.ficha-bloco h3, .detalhe-secao > h3 { border-bottom-color: var(--borda); }
+
+/* ---------- Botões ------------------------------------------------------ */
+.btn {
+  font-family: var(--fonte); font-weight: 500; letter-spacing: 0; text-transform: none;
+  border-width: 1px; border-radius: var(--raio); background: var(--superficie-2); border-color: var(--borda-forte);
+  transition: background-color .12s, border-color .12s, color .12s;
+}
+.btn:hover { background: var(--superficie-3); border-color: color-mix(in srgb, var(--texto) 30%, transparent); }
+.btn-pequeno { border-width: 1px; font-size: .8125rem; }
+.btn:focus-visible, .campo:focus-visible, .lista-item:focus-visible, .seg-opcao:focus-visible, .menu-item:focus-visible {
+  outline: 2px solid var(--acento); outline-offset: 2px;
+}
+.btn-barra { background: transparent; border-color: var(--borda); color: var(--barra-texto); }
+.btn-barra:hover { background: var(--realce); border-color: var(--borda-forte); }
+.btn-primario { background: var(--acento); border-color: var(--acento); color: var(--acento-texto); font-weight: 600; }
+.btn-primario:hover { background: var(--acento-forte); border-color: var(--acento-forte); color: var(--acento-texto); }
+.btn-escuro { background: var(--texto); border-color: var(--texto); color: var(--fundo); }
+.btn-escuro:hover { background: color-mix(in srgb, var(--texto) 88%, var(--fundo)); border-color: transparent; }
+.btn-perigo { background: transparent; border-color: color-mix(in srgb, var(--perigo) 70%, transparent); }
+.btn-ativo, .btn-barra.btn-ativo { background: var(--acento); border-color: var(--acento); color: var(--acento-texto); }
+.btn-barra.btn-ativo:hover { background: var(--acento-forte); border-color: var(--acento-forte); color: var(--acento-texto); }
+.btn-gigante { border-radius: var(--raio); font-family: var(--fonte-titulo); font-weight: 700; letter-spacing: .02em; text-transform: uppercase; }
+
+/* Segmentado (escolhas lado a lado) */
+.seg { border-radius: var(--raio); border-color: var(--borda-forte); }
+.seg-opcao { font-family: var(--fonte); font-weight: 500; letter-spacing: 0; text-transform: none; }
+.seg-opcao[aria-checked="true"], .seg-opcao[aria-pressed="true"] { background: var(--acento); color: var(--acento-texto); }
+
+/* Campos */
+.campo { border-radius: var(--raio); border-width: 1px; background: var(--fundo); border-color: var(--borda-forte); }
+html[data-tema="claro"] .campo { background: var(--superficie); }
+.campo:focus { border-color: var(--acento); box-shadow: 0 0 0 1px var(--acento); }
+
+/* Selos (status): retângulo baixo, sem borda grossa */
+.selo { border-radius: 2px; border-width: 1px; font-weight: 600; font-size: .72rem; }
+
+/* ---------- Superfícies: menos caixa, mais divisória ------------------- */
+.cartao { border-radius: var(--raio); box-shadow: none; border-color: var(--borda); }
+.cartao-login, .modal { border-top-width: 1px; }
+.modal { border-radius: var(--raio); border-color: var(--borda-forte); box-shadow: 0 24px 64px rgba(0, 0, 0, .5); }
+.modal-fundo { background: rgba(8, 9, 7, .72); }
+html[data-tema="claro"] .modal-fundo { background: rgba(26, 28, 23, .38); }
+.secao h2 { border-left-width: 0; padding-left: 0; }
+.nota { border-radius: 2px; }
+.aviso { border-radius: var(--raio); font-weight: 500; }
+
+/* ---------- Cabeçalho do painel --------------------------------------- */
+.barra-topo { background: var(--barra); }
+.barra-topo::after { height: 1px; background: var(--borda-forte); }
+.painel-topo .titulo-op strong { color: var(--barra-texto); font-size: 1.0625rem; }
+.painel-topo .titulo-op span { font-family: var(--mono); font-size: .72rem; letter-spacing: 0; color: var(--texto-3); }
+.marca-icone { border-radius: var(--raio); box-shadow: none; }
+.pilula-conexao { border-radius: var(--raio); background: transparent; border-color: var(--borda); font-weight: 500; }
+.modo-seletor { border-radius: var(--raio); border-width: 1px; background: transparent; }
+.modo-seletor button { font-family: var(--fonte); font-weight: 600; letter-spacing: 0; text-transform: none; }
+.modo-seletor button.ativo { background: var(--acento); color: var(--acento-texto); }
+.versao-selo { border-radius: var(--raio); font-family: var(--mono); }
+/* botões do topo: ícone + rótulo pequeno em caixa normal; os de status e os de sistema separados por respiro */
+.acoes-topo .btn-acao-topo .rotulo-acao { text-transform: none; letter-spacing: 0; font-weight: 500; }
+.painel-acoes { gap: 6px; }
+.painel-acoes > #btn-layout { margin-left: 6px; }
+@media (min-width: 861px) {
+  .acoes-topo .btn-acao-topo .rotulo-acao { font-size: .625rem; }
+}
+
+/* ---------- Lista de participantes e ficha ---------------------------- */
+.lateral { background: var(--superficie); border-color: var(--borda-forte); }
+.lateral-cabeca { background: var(--superficie); border-bottom: 1px solid var(--borda); }
+.lateral-cabeca h2 { font-size: 1rem; }
+.lista-item { border-bottom-color: var(--borda); }
+.lista-item:hover { background: var(--realce); }
+.lista-item.selecionado { background: var(--acento-tinta); box-shadow: inset 2px 0 0 var(--acento); }
+.li-nome { font-weight: 600; letter-spacing: 0; }
+.ficha { box-shadow: -1px 0 0 var(--borda-forte), -12px 0 24px rgba(0, 0, 0, .28); }
+.ficha-cabeca { border-top-width: 0; }
+body.gaveta .lateral, body.gaveta .lateral-cabeca { border-radius: var(--raio) var(--raio) 0 0; }
+
+/* ---------- Menus ------------------------------------------------------ */
+.menu-ferramentas .menu-lista, .menu-lista { border-radius: var(--raio); }
+.menu-item { font-family: var(--fonte); font-weight: 500; letter-spacing: 0; text-transform: none; }
+.menu-item:hover { background: var(--realce); }
+
+/* ---------- Sobre o mapa: vidro discreto, um raio --------------------- */
+.leaflet-bar { border-radius: var(--raio) !important; border: 1px solid var(--borda-forte) !important; box-shadow: var(--sombra) !important; }
+.leaflet-bar a { background: var(--vidro) !important; color: var(--texto) !important; border-bottom-color: var(--borda) !important; }
+.leaflet-bar a:hover { background: var(--superficie-3) !important; }
+.legenda, .controle-grupos, .camadas-painel, .meteo-painel, .barra-mapa, .btn-reabrir { border-radius: var(--raio); background: var(--vidro); border-color: var(--borda-forte); }
+.legenda summary, .controle-grupos summary { font-family: var(--fonte); font-weight: 600; font-size: .78rem; letter-spacing: 0; }
+.camadas-botao { font-family: var(--fonte); letter-spacing: 0; text-transform: none; border-radius: var(--raio); }
+.camadas-cabeca strong { font-family: var(--fonte-titulo); font-weight: 600; letter-spacing: 0; text-transform: none; font-size: .95rem; }
+.leaflet-control-attribution { background: color-mix(in srgb, var(--fundo) 70%, transparent) !important; color: var(--texto-3) !important; }
+.leaflet-control-attribution a { color: var(--texto-2) !important; }
+.leaflet-control-scale-line { border-color: var(--texto-2) !important; background: color-mix(in srgb, var(--fundo) 55%, transparent) !important; color: var(--texto) !important; font-family: var(--mono); }
+
+/* ---------- Números: mono tabular ------------------------------------- */
+.contador, .resumo b, .li-tempo, .dash-kpi-valor, .op-destaque .val, .meteo-stat b, .coord, .coordenadas, .pilula-conexao, time {
+  font-variant-numeric: tabular-nums slashed-zero;
+}
+.contador { border-radius: 2px; font-family: var(--mono); font-weight: 600; }
+
+/* ---------- Dashboard: uma régua de indicadores, não uma grade de cartões */
+.dash-kpis { gap: 0; border-top: 1px solid var(--borda); border-bottom: 1px solid var(--borda); }
+.dash-kpi { border: 0; border-radius: 0; background: transparent; padding: 14px 16px; }
+.dash-kpi + .dash-kpi { border-left: 1px solid var(--borda); }
+.dash-kpi-icone, .dash-kpi-verde .dash-kpi-icone, .dash-kpi-azul .dash-kpi-icone, .dash-kpi-roxo .dash-kpi-icone {
+  background: transparent; border-radius: 0; color: var(--texto-3); width: auto; height: auto; justify-self: start;
+}
+.dash-kpi-valor { font-family: var(--mono); font-weight: 500; letter-spacing: -.01em; }
+.dash-kpi.dash-clicavel:hover { background: var(--realce); border-color: var(--borda); }
+@media (max-width: 860px) {
+  .dash-kpi + .dash-kpi { border-left: 0; }
+  .dash-kpi { border-bottom: 1px solid var(--borda); }
+}
+
+/* ---------- Lista de operações ----------------------------------------- */
+.lista-ops li { border-bottom: 1px solid var(--borda); }
+.op-info strong { font-family: var(--fonte-titulo); font-weight: 600; letter-spacing: 0; text-transform: none; font-size: 1.02rem; }
+.op-destaque .rot { color: var(--texto-3); font-weight: 600; }
+
+/* ---------- Pílulas que eram cápsula: um raio só (os pontos de status seguem redondos) */
+.pa-chip, .dash-pop-status, .sci2-kb-tipo, .k9-chip, .chip, .filtro-chip { border-radius: var(--raio); }
+
+/* ---------- Movimento: só o necessário -------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; }
+}
+
+/* ---------- Ajustes de composição ------------------------------------- */
+.leaflet-container { background: var(--fundo); font-family: var(--fonte); }
+/* aba "Esconder cabeçalho": discreta (era um rótulo laranja fixo no meio do mapa) */
+.etiqueta-topo, .btn.etiqueta-topo {
+  background: var(--barra); color: var(--texto-2); border: 1px solid var(--borda-forte); border-top: 0;
+  border-radius: 0 0 var(--raio) var(--raio); font-weight: 500; font-size: .66rem; letter-spacing: 0; text-transform: none; box-shadow: none;
+}
+.etiqueta-topo:hover, .btn.etiqueta-topo:hover { background: var(--superficie-3); color: var(--texto); filter: none; }
+.etiqueta-topo:focus-visible { outline: 2px solid var(--acento); }
+.versao-selo { font-weight: 500; font-size: .7rem; background: transparent; border-color: var(--borda); color: var(--texto-3); }
+.versao-selo:hover, .versao-selo:focus-visible { border-color: var(--borda-forte); color: var(--texto); }
+/* abas (Dashboard / Operações; Usuários / Perfis): sublinhado, não cápsula */
+.vistas { gap: 0; padding: 0; background: transparent; border: 0; border-bottom: 1px solid var(--borda); border-radius: 0; }
+.vista-botao { border-radius: 0; padding: 9px 14px; color: var(--texto-3); box-shadow: inset 0 -2px 0 transparent; }
+.vista-botao:hover { color: var(--texto); }
+.vista-botao[aria-selected="true"] { background: transparent; color: var(--texto); font-weight: 600; box-shadow: inset 0 -2px 0 var(--acento); }
+/* ícone "Dia" (calendário) desenhado, no mesmo traço dos outros */
+.ico-dia { display: inline-block; width: 14px; height: 13px; border: 1.5px solid currentColor; border-top-width: 3.5px; border-radius: 2px; box-sizing: border-box; }
+html[data-tema="claro"] .leaflet-container { background: var(--fundo); }
+.leaflet-control-scale-line { text-shadow: none; font-size: .68rem; }
+/* menus: linhas com divisória (não um cartão por item) */
+.menu-lista { gap: 0; }
+.menu-item { border: 0; border-bottom: 1px solid var(--borda); border-radius: 0; background: transparent; box-shadow: none; }
+.menu-item:hover, .menu-item:focus-visible { background: var(--realce); border-color: var(--borda); }
+.menu-item.menu-excluir { border-radius: var(--raio); }
+.menu-item-sos { box-shadow: inset 3px 0 0 var(--perigo); }
+.menu-item-txt strong { font-weight: 600; }
+#menu-ferramentas .menu-item { min-height: 40px; font-weight: 500; font-size: .9rem; }
+.menu-estado { font-family: var(--mono); font-size: .7rem; color: var(--texto-3); }
+/* legenda e grupos recolhidos: só o botão (sem caixa em volta da caixa) */
+.legenda:has(> details:not([open])), .controle-grupos:has(> details:not([open])) { padding: 0; border: 0; background: transparent; box-shadow: none; }
+.legenda summary, .controle-grupos summary { background: var(--vidro); border-radius: var(--raio); box-shadow: var(--sombra); }
+.legenda:has(> details[open]) summary, .controle-grupos:has(> details[open]) summary { box-shadow: none; }
+/* faixa zebrada decorativa sai (fica só no alerta de emergência do participante, onde é sinal de perigo) */
+:root { --faixa-sinal: linear-gradient(var(--borda-forte), var(--borda-forte)); }
+.barra-topo::after, .civil-topo::after, .conversa-cabeca::after, .visao-3d-cabeca::after { height: 1px; background: var(--borda-forte); }
+.alerta-cabeca::after { background: repeating-linear-gradient(-45deg, var(--alerta) 0 10px, #0b0d0a 10px 20px); }
+/* chips de camadas: ligado = superfície mais clara e texto cheio; desligado = vazado e apagado (o acento fica livre) */
+.chip-camada { border-radius: var(--raio); font-family: var(--fonte); font-weight: 500; letter-spacing: 0; text-transform: none; }
+.chip-camada:hover { border-color: var(--borda-forte); color: var(--texto); }
+.chip-camada[aria-pressed="true"] { border-color: color-mix(in srgb, var(--texto) 34%, transparent); background: var(--superficie-3); color: var(--texto); }

@@ -5,13 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#06080a">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="gbs-versao" content="1.23.1">
+  <meta name="gbs-versao" content="1.24.0">
   <title>Rastreamento GBS — Comando</title>
   <link rel="icon" type="image/png" sizes="256x256" href="img/icone-gbs.png">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
   <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" integrity="sha384-pmjIAcz2bAn0xukfxADbZIb3t8oRT9Sv0rvO+BR5Csr6Dhqq+nZs59P0pPKQJkEV" crossorigin="anonymous">
   <link rel="stylesheet" href="css/estilos.css">
   <link rel="stylesheet" href="css/comando.css">
+  <link rel="stylesheet" href="css/identidade.css">
   <script src="js/tema.js"></script>
 </head>
 <body>
@@ -261,7 +262,7 @@
       <button class="versao-selo" type="button" data-versao></button>
       <span class="pilula-conexao" id="pilula" role="status"><span class="ponto ponto-aguardando"></span><span>Conectando…</span></span>
       <!-- Ações mais usadas, sempre à vista no topo (no celular, numa faixa logo abaixo) -->
-      <div class="acoes-topo" id="acoes-topo" role="toolbar" aria-label="Ações rápidas">
+      <div class="acoes-topo acoes-zona" id="acoes-topo" role="toolbar" aria-label="Ações rápidas" data-zona="topo" data-zona-nome="Cabeçalho">
         <button class="btn btn-barra btn-pequeno btn-acao-topo" type="button" id="menu-ponto" title="Marcar um ponto de interesse no mapa"><span class="ico-acao" aria-hidden="true">▾</span><span class="rotulo-acao">Marcar ponto</span></button>
         <button class="btn btn-barra btn-pequeno btn-acao-topo" type="button" id="btn-registrar-foto" title="Registrar uma foto com a localização"><span class="ico-camera" aria-hidden="true"></span><span class="rotulo-acao">Foto</span></button>
         <button class="btn btn-barra btn-pequeno btn-acao-topo" type="button" id="menu-setor" title="Novo setor de busca: desenhando a área ou por raio"><span class="ico-acao" aria-hidden="true">⬠</span><span class="rotulo-acao">Setor</span></button>
@@ -280,6 +281,10 @@
         <button class="btn btn-barra btn-pequeno btn-ajuda" type="button" id="btn-ajuda" hidden title="Pedidos de ajuda em aberto: abrir o tratamento"><span aria-hidden="true">🆘</span> <span id="ajuda-qtd">0</span> <span id="ajuda-tempo" class="rotulo-longo"></span></button>
         <button class="btn btn-barra btn-pequeno btn-pedidos" type="button" id="btn-pedidos" hidden title="Pessoas esperando a sua resposta para entrar na operação com o código"><span aria-hidden="true">🔑</span> <span id="pedidos-qtd">0</span> <span class="rotulo-longo">pedido(s) de acesso</span></button>
         <button class="btn btn-barra btn-pequeno btn-alerta-pendente" type="button" id="btn-alerta-pendente" hidden title="Mensagem de outro responsável aguardando sua resposta">✉ <span id="alerta-pendente-qtd">1</span> <span class="rotulo-longo">para você</span></button>
+        <!-- Layout da tela (workspace): o cadeado liga o modo de arrastar e redimensionar (js/personalizar.js) -->
+        <button class="btn btn-barra btn-pequeno btn-layout" type="button" id="btn-layout" aria-pressed="false" title="Personalizar layout: arrastar botões, barras e a lista para onde preferir">
+          <span class="ico-cadeado" aria-hidden="true"></span><span class="rotulo-longo">Layout</span>
+        </button>
         <div class="ferramentas" id="ferramentas">
           <button class="btn btn-barra btn-pequeno btn-ferramentas" type="button" id="btn-ferramentas" aria-label="Ferramentas" aria-haspopup="true" aria-expanded="false" aria-controls="menu-ferramentas" title="Ferramentas da operação e do mapa">
             <span class="ico-menu" aria-hidden="true"></span><span class="rotulo-longo">Ferramentas</span>
@@ -358,7 +363,7 @@
                 <button class="menu-secao-titulo" type="button" aria-expanded="true">Ajustes</button>
                 <div class="menu-secao-itens">
                 <button class="menu-item" type="button" id="menu-tutorial" title="Mostra, passo a passo, as principais funções do painel"><span class="ico-item" aria-hidden="true">?</span><span>Tutorial do painel</span></button>
-                <button class="menu-item" type="button" id="menu-aparencia"><span class="ico-item" aria-hidden="true">✎</span><span>Personalizar tela</span></button>
+                <button class="menu-item" type="button" id="menu-aparencia"><span class="ico-item" aria-hidden="true">✎</span><span>Personalizar layout</span></button>
                 <button class="menu-item" type="button" id="menu-diag-gps"><span class="ico-item" aria-hidden="true">⌁</span><span>Diagnóstico do GPS</span></button>
                 <label class="menu-item menu-select" for="opt-coord"><span class="ico-item" aria-hidden="true">#</span><span>Formato das coordenadas</span>
                   <select id="opt-coord" class="campo campo-pequeno" aria-label="Formato das coordenadas">
@@ -622,6 +627,17 @@
         </div>
       </aside>
 
+      <!-- Barra do mapa (Camadas, Dia, Meteorologia, Régua…): encosta num dos lados do mapa; no modo Layout, arrastável -->
+      <div class="barra-mapa" id="barra-mapa" data-lado="direita">
+        <button class="barra-mapa-alca" type="button" id="barra-mapa-alca" aria-label="Mover a barra do mapa" title="Arraste para mudar a barra de lugar">
+          <span aria-hidden="true"></span>
+        </button>
+        <div class="acoes-zona acoes-mapa" id="acoes-mapa" role="toolbar" aria-orientation="vertical" aria-label="Ferramentas do mapa" data-zona="mapa" data-zona-nome="Mapa"></div>
+      </div>
+
+      <!-- Largura da lista de participantes: arrastar a borda (ou setas do teclado) -->
+      <div class="lateral-redim" id="lateral-redim" role="separator" aria-orientation="vertical" aria-controls="lateral" aria-label="Largura da lista de participantes" tabindex="0" title="Arraste para mudar a largura da lista"></div>
+
       <button class="btn btn-pequeno btn-reabrir" type="button" id="btn-mostrar-lateral" aria-controls="lateral" hidden title="Mostrar a lista de participantes">
         <span aria-hidden="true">«</span> Participantes <span class="contador-mini" id="reabrir-qtd">0</span><span class="ponto-alerta" id="reabrir-alerta" hidden></span>
       </button>
@@ -635,6 +651,8 @@
             <button class="btn btn-pequeno btn-recolher" type="button" id="btn-recolher" aria-expanded="true">Recolher</button>
             <button class="btn btn-pequeno btn-ocultar" type="button" id="btn-ocultar-lateral" aria-controls="lateral" title="Ocultar a lista e usar o mapa inteiro"><span aria-hidden="true">»</span> Ocultar</button>
           </div>
+          <!-- Ações dos participantes (Convidar, Mensagens…): uma das áreas do layout; os botões chegam por js/personalizar.js -->
+          <div class="acoes-zona acoes-participantes" id="acoes-participantes" role="toolbar" aria-label="Ações dos participantes" data-zona="participantes" data-zona-nome="Participantes"></div>
           <div class="resumo" id="resumo"></div>
           <div class="lateral-ferramentas">
             <input class="campo" type="search" id="busca" placeholder="Buscar nome…" aria-label="Buscar participante">

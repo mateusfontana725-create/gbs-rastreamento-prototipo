@@ -9,10 +9,16 @@
 (function (raiz) {
   'use strict';
 
-  var NUMERO = '1.23.1';
+  var NUMERO = '1.24.0';
   var DATA = '2026-12-21';
   // Mais recente primeiro. Textos curtos, para quem usa (não para quem programa).
   var NOVIDADES = [
+    { versao: '1.24.0', data: '2026-12-21', itens: [
+      'Layout montado por você: toque no cadeado "Layout" no cabeçalho (ou Ferramentas › Personalizar layout) e arraste qualquer botão entre o cabeçalho, a coluna de participantes, a barra do mapa e o menu Ferramentas. Funciona com mouse e com o dedo; no celular dá para tocar no botão e escolher a área.',
+      'Novo arranjo padrão: Convidar, Mensagens, Mensagem para todos e Grupos ficam na coluna de participantes; Camadas, Dia, Tempo, Régua, Medir e Ir para coordenada ficam numa barra no lado do mapa; o cabeçalho fica com o planejamento da busca (Marcar ponto, Setor, Trilha, Foto, POA/POD, Dashboard).',
+      'A lista de participantes pode ficar à esquerda ou à direita e ter a largura que você quiser (arraste a borda dela). A barra do mapa muda de lado e de altura pela alça. Tudo fica salvo neste aparelho; "Restaurar layout padrão" volta ao arranjo original.',
+      'Visual novo: cores de carvão e papel, um só laranja de destaque para o que está ligado ou é a ação principal, letra IBM Plex sem caixa-alta, números alinhados, menos caixas e sem fundo quadriculado. O tema claro e a página do participante seguem o mesmo estilo.',
+    ] },
     { versao: '1.23.1', data: '2026-12-21', itens: [
       'Sem brasão e sem menções à corporação por enquanto: o cabeçalho, a aba do navegador e os aplicativos usam um ícone neutro "GBS"; os relatórios saem sem logo; o IPO não traz mais unidade, recursos ou exemplos de uma corporação específica (o campo Destinatários começa vazio).',
     ] },

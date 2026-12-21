@@ -374,7 +374,7 @@
     $('camadas-fechar').addEventListener('click', function () { fecharCamadas(true); });
     document.addEventListener('pointerdown', function (ev) {
       // no celular/tablet o painel é uma folha temporária: tocar no mapa fecha; no computador fica aberto
-      if ($('camadas-painel').hidden || $('camadas-mapa').contains(ev.target) || !camadasCompacto()) return;
+      if ($('camadas-painel').hidden || $('camadas-mapa').contains(ev.target) || (ev.target.closest && ev.target.closest('[data-acao="btn-camadas"]')) || !camadasCompacto()) return;
       fecharCamadas(false);
     });
     $('modo-2d').addEventListener('click', fecharRelevo3D);
@@ -2259,6 +2259,7 @@
       },
     });
     new BotaoMeteo().addTo(mapa);   // adicionado depois: fica acima da legenda
+    if (window.Personalizar) window.Personalizar.aplicar();   // o botão do tempo é recriado com o mapa: a cópia na barra volta a segui-lo
 
     // Bússola pequena no canto: a rosa mostra onde fica o norte e gira junto com o mapa; tocada, volta o norte para cima.
     var Bussola = L.Control.extend({
@@ -2727,7 +2728,7 @@
     if (!p || p.hidden) return;
     p.hidden = true;
     $('btn-camadas').setAttribute('aria-expanded', 'false');
-    if (devolverFoco) $('btn-camadas').focus();
+    if (devolverFoco) { var bc = $('btn-camadas'); (bc.offsetParent ? bc : document.querySelector('.acoes-zona [data-acao="btn-camadas"]') || bc).focus(); }
   }
 
   // 2D/3D: o botão do 3D só fica ativo se o aparelho tem gráficos 3D (WebGL).

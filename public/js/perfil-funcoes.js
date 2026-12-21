@@ -7,7 +7,7 @@
  *                     relatórios, dados da operação e meteorologia;
  *     personalizado   o administrador marca as funções.
  *   Administrador sempre vê tudo. É só para deixar a tela mais simples: as permissões continuam iguais no servidor.
- *   Esconde por uma folha de estilo gerada (também as cópias da "Personalizar tela", que levam data-acao) e as seções
+ *   Esconde por uma folha de estilo gerada (também as cópias do Layout, que levam data-acao) e as seções
  *   do menu Ferramentas que ficam vazias.
  *   Perfis criados pelo administrador (migração 090, tela "Perfis e permissões", perfis-acesso.js): resp.perfil_acesso
  *   = { id, nome, funcoes } guarda o que APARECE; vale no lugar do perfil acima. Função nova fica escondida neles até
@@ -87,7 +87,7 @@
     { id: 'importar', nome: 'Importar arquivo', grupo: 'Ferramentas', acoes: { ver: { ids: ['menu-importar'] } } },
     { id: 'exportar', nome: 'Exportar', grupo: 'Ferramentas', acoes: { ver: { ids: ['menu-exportar'] } } },
     { id: 'meteo', nome: 'Meteorologia', grupo: 'Ferramentas', acoes: { ver: { ids: ['opt-meteo'] } } },
-    { id: 'personalizar-tela', nome: 'Personalizar tela', grupo: 'Ferramentas', acoes: { ver: { ids: ['menu-aparencia'] } } },
+    { id: 'personalizar-tela', nome: 'Personalizar layout', grupo: 'Ferramentas', acoes: { ver: { ids: ['menu-aparencia', 'btn-layout'] } } },
     { id: 'diag-gps', nome: 'Diagnóstico do GPS', grupo: 'Ferramentas', acoes: { ver: { ids: ['menu-diag-gps'] } } },
     { id: 'tutorial', nome: 'Tutorial do painel', grupo: 'Ferramentas', acoes: { ver: { ids: ['menu-tutorial'] } } },
     { id: 'integracoes', nome: 'Integrações em breve (drone)', grupo: 'Ferramentas', acoes: { ver: { ids: ['menu-integ-drone'] } } },

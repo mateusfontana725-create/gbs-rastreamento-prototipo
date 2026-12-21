@@ -38,6 +38,8 @@
 
   function visivel(sel) {
     var e = document.querySelector(sel);
+    // botão que mudou de área no layout (js/personalizar.js): a cópia visível mostra o mesmo lugar
+    if (/^#[\w-]+$/.test(sel) && (!e || !e.getClientRects().length || e.getBoundingClientRect().width < 4)) e = document.querySelector('.acoes-zona [data-acao="' + sel.slice(1) + '"]') || e;
     if (!e) return null;
     var r = e.getBoundingClientRect();
     if (r.width < 4 || r.height < 4 || getComputedStyle(e).visibility === 'hidden') return null;

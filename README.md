@@ -1862,16 +1862,24 @@ zigue-zague com a pessoa parada. A versão atual junta as duas coisas:
     Fotos), mais **Mostrar tudo**. Acima ficam **Tipo de mapa** e **Visualização (2D/3D)**. O botão **Camadas** mostra
     "personalizado" enquanto algo estiver escondido. A escolha fica lembrada no aparelho; esconder **Pessoas** não
     para o rastreamento.
-- **Personalizar tela** (Ferramentas → ✎ Personalizar tela; vale só no aparelho, não muda nada para os outros):
-  - **arrastar** um botão do topo muda a ordem; arrastar para fora do topo (ou tocar no ×) manda para **Ferramentas**;
-  - **Mensagens** e **Convidar** também podem sair do topo (vão para Ferramentas) e voltar, como os outros botões;
-  - **qualquer função das Ferramentas** (Grupos, Diário, Enviar destino, Vítima encontrada, Exportar…) pode ir para o
-    topo: arraste da bandeja **Em Ferramentas** até o lugar desejado, ou toque nela para pôr no fim;
-  - o painel **Grupos** do mapa pode ser arrastado para qualquer canto (ou escolhido no quadradinho);
-  - **tamanho do texto** (Mínimo, Menor, Normal, Maior, Grande) muda o painel todo na hora (escala sobre a base de cada
-    página; antes "Menor" ficava igual ao normal no painel);
-  - **Padrão** volta tudo como era; **Concluir** (ou Esc) sai do modo. No teclado: ← → mudam a ordem do botão em foco e
-    Delete tira do topo. No modo de edição os botões não executam a ação, só se movem.
+- **Layout personalizável** (1.24.0; cadeado **Layout** no cabeçalho ou Ferramentas → ✎ Personalizar layout; vale só no
+  aparelho, não muda nada para os outros):
+  - três **áreas** para os botões: **Cabeçalho**, **Participantes** (barra no topo da lista) e **Barra do mapa** (coluna
+    encostada num lado do mapa); o que não está numa área fica **só em Ferramentas**;
+  - **padrão**: Cabeçalho = Marcar ponto, Setor, Trilha, Foto, POA/POD, Dashboard; Participantes = Convidar,
+    Mensagens, Mensagem para todos, Grupos; Barra do mapa = Camadas, Dia, Tempo, Régua, Medir, Ir para coordenada;
+  - **arrastar** (mouse ou dedo) um botão para outra área ou outra posição, na tela ou nas listas do quadro de baixo;
+    tocar num item do quadro abre "mover para…"; o × manda para Ferramentas; soltar fora de uma área não muda nada;
+  - **lista de participantes** à esquerda ou à direita (botões no quadro ou arrastar a alça ⇆) e com a largura que
+    quiser: arraste a borda da lista (vale sempre, fora do modo também; setas do teclado ±16 px, duplo clique volta ao
+    padrão; limite: metade da tela);
+  - **barra do mapa**: arraste pela alça para o lado e a altura (encaixa no lado mais perto; os controles do mapa daquele
+    lado se afastam); Camadas e Tempo abrem ao lado do botão, onde ele estiver;
+  - painel **Grupos** do mapa em qualquer canto; **tamanho do texto** e **letra** no mesmo quadro;
+  - **Restaurar layout padrão** volta tudo; **Concluir** (ou Esc) sai do modo. Teclado: ← → (↑ ↓ na barra do mapa)
+    mudam a ordem do botão em foco e Delete manda para Ferramentas. No modo os botões só se movem, não executam.
+  - no celular/tablet em pé a barra do mapa sai (Camadas, Dia e Tempo ficam no ☰ Mapa) e tudo o que está numa área
+    que não aparece volta a aparecer em Ferramentas.
 - **Barra de desenho** (marcar ponto, setor, trilha, medir, vítima…), sempre no mesmo formato e numa linha: a instrução,
   **↶** (desfazer), **⋯** (as ações secundárias: limpar, mover mapa, mais opções…), a ação principal (**Concluir**) e **×**
   (cancelar). Uma ação extra só (ex.: "Usar minha posição") fica à vista.
@@ -2324,7 +2332,7 @@ rastreamento-sar/
 │       ├── relatos-revisao.js  revisão dos relatos (estado, justificativa, versões, hora do fato)
 │       ├── binomio.js          sessão do binômio cão e condutor: indicações e confirmações independentes
 │       ├── observacoes-campo.js drone (plano, telemetria, área observada, foco térmico) e indicação na água
-│       ├── personalizar.js     Personalizar tela: botões do topo e Ferramentas (arrastar), grupos e texto
+│       ├── personalizar.js     Layout: áreas dos botões (cabeçalho, participantes, barra do mapa), lado/largura da lista
 │       ├── mapa-offline.js     mapa guardado no aparelho do participante (áreas do OSM; pacotes de 10 km do servidor próprio)
 │       ├── comando.js          lógica do painel (inclui grupos, filtro do mapa, deslocamentos e alertas)
 │       └── participante.js            lógica do participante (GPS, fila offline, mensagens, relatos, fotos)
@@ -2937,7 +2945,7 @@ Use dois celulares Android com Chrome atualizado e dados móveis (de preferênci
 | 40 | Repetir com prazo de retorno de 5 min e um membro que não volta (ou com o celular em modo avião) | ao vencer o prazo, faixa vermelha "EQUIPE PODE ESTAR PERDIDA" com o alarme repetindo até **Ciente**, mesmo com o painel fechado durante o prazo (com `pg_cron` ativo) |
 | 40a | Enviar destino a um grupo com **retornar até** daqui a 5 min, tolerância 0, e deixar um membro longe da base; noutro celular do grupo, ligar o modo avião por 12 min | no horário, faixa "RETORNO ATRASADO" com quem falta; após 10 min sem contato, "SEM COMUNICAÇÃO — nome" com a última posição; ao religar, aviso "Comunicação restabelecida" com as posições gravadas sem internet |
 | 40b | Na ficha de um participante, **📍 Rota até ela** saindo da base, e ele andar 100 m | a rota aparece com a barra embaixo e se refaz sozinha; **Parar** apaga |
-| 40c | **Ferramentas → Personalizar tela**: arrastar **Foto** para fora do topo, arrastar **Grupos** da bandeja para o 2º lugar, arrastar o painel de grupos para o canto inferior esquerdo, texto **Maior**, **Concluir** e recarregar | Foto passa a ficar em Ferramentas e funciona de lá; Grupos aparece no topo e abre a lista de grupos; o painel de grupos fica no canto escolhido; tudo continua igual depois de recarregar; **Padrão** desfaz |
+| 40c | **Layout** (cadeado): arrastar **Setor** do cabeçalho para a coluna Participantes, arrastar **Relatórios** do quadro para o cabeçalho, levar a barra do mapa para a esquerda pela alça, a lista para a esquerda (⇆) e alargar a lista pela borda; **Concluir** e recarregar; depois **Restaurar layout padrão** | cada botão funciona da área nova (Setor abre a escolha do tipo); Camadas e Tempo abrem ao lado da barra; nada fica fora da tela nem por cima dos controles do mapa; tudo continua igual depois de recarregar; Restaurar volta ao padrão |
 | 40d | Abrir os modais (Encerrar, Vítima encontrada, Marcar ponto, Enviar destino, Relatório final) no computador e no celular | título com **i** e **×** no topo; ações sempre visíveis embaixo; no celular, folha de baixo sem rolagem lateral |
 | 40e | Civil entra na busca com internet e espera o mapa ser guardado (sem aviso na tela quando completo; com servidor próprio, o pacote de 10 km pode levar alguns minutos); liga o modo avião, **recarrega a página** e anda 2 min; desliga o modo avião | a página reabre direto no rastreamento, o mapa da área aparece, os pontos ficam na fila e chegam ao painel quando o sinal volta |
 | 40f | Num relato de vestígio: **Detalhes e revisão → Revisar**, escolher **Confirmado** sem justificativa; depois com justificativa e hora do fato estimada | sem justificativa não salva; salvo, o relato mostra Fato (estimado), Recebido e Revisado, "Versões da revisão (1)" e o selo **Confirmado** no feed |

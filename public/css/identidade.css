@@ -2,9 +2,9 @@
  * Rastreamento GBS — identidade visual (1.24.0)
  * Carregado por ÚLTIMO em todas as páginas (painel, participante, dashboard, treino de cães): só aparência.
  *
- * Direção: instrumento de campo / carta topográfica.
- *  - Superfícies em carvão com um toque de oliva (não o azul-ardósia genérico), texto cor de papel.
- *  - UM acento: laranja de sinalização, só para o que está ligado, selecionado ou é a ação principal.
+ * Direção: instrumento de campo, legível de dia e de noite.
+ *  - Superfícies grafite neutras e texto quase branco (contraste alto); bordas sólidas, visíveis.
+ *  - UM acento: âmbar de sinalização, só para o que está ligado, selecionado ou é a ação principal.
  *    Vermelho fica para o crítico; âmbar para alerta; verde/vermelho/ciano seguem sendo as cores de identificação.
  *  - Tipografia IBM Plex: Condensed nos títulos (sem caixa-alta, tracking justo), Sans no texto, Mono nos números;
  *    algarismos tabulares em toda parte (coordenadas, horários e contagens alinham).
@@ -25,26 +25,26 @@
 
 /* ---------- Tokens: tema escuro (padrão) ------------------------------ */
 :root {
-  --fundo: #0f110e;
-  --superficie: #151814;
-  --superficie-2: #1b1f1a;
-  --superficie-3: #232821;
-  --texto: #ece9e1;
-  --texto-2: #b9b6ac;
-  --texto-3: #8f8d84;
-  --borda: rgba(236, 233, 225, .09);
-  --borda-forte: rgba(236, 233, 225, .19);
-  --barra: #0b0d0a;
-  --barra-texto: #ece9e1;
-  --vidro: rgba(21, 24, 20, .95);
-  --realce: rgba(236, 233, 225, .05);        /* hover discreto */
+  --fundo: #0d1015;
+  --superficie: #151920;
+  --superficie-2: #1c212a;
+  --superficie-3: #262c37;
+  --texto: #f3f5f8;
+  --texto-2: #cfd5dd;
+  --texto-3: #a5aebb;
+  --borda: #2c3340;
+  --borda-forte: #4a5466;
+  --barra: #0a0c10;
+  --barra-texto: #f3f5f8;
+  --vidro: rgba(21, 25, 32, .97);
+  --realce: rgba(255, 255, 255, .06);        /* hover discreto */
 
-  --acento: #ff7a1a;                         /* laranja de sinalização: ligado, selecionado, ação principal */
-  --acento-forte: #ff9447;
-  --acento-texto: #160c03;                   /* texto sobre o acento */
-  --acento-tinta: rgba(255, 122, 26, .12);   /* fundo de selecionado */
-  --primaria: #ff7a1a;
-  --primaria-escura: #e5650a;
+  --acento: #ffb020;                         /* laranja de sinalização: ligado, selecionado, ação principal */
+  --acento-forte: #ffc24d;
+  --acento-texto: #141008;                   /* texto sobre o acento */
+  --acento-tinta: rgba(255, 176, 32, .14);   /* fundo de selecionado */
+  --primaria: #ffb020;
+  --primaria-escura: #e89a0c;
 
   --raio: 3px;
   --sombra: 0 1px 0 rgba(0, 0, 0, .35), 0 6px 16px rgba(0, 0, 0, .38);
@@ -58,27 +58,27 @@ html[data-letra="industrial"] {
   --fonte-titulo: "Barlow Condensed", "IBM Plex Sans Condensed", "Roboto Condensed", "Arial Narrow", system-ui, sans-serif;
 }
 
-/* ---------- Tokens: tema claro (papel) -------------------------------- */
+/* ---------- Tokens: tema claro -------------------------------- */
 html[data-tema="claro"] {
-  --fundo: #e9e6dc;
-  --superficie: #fbfaf6;
-  --superficie-2: #f2f0e8;
-  --superficie-3: #e4e1d6;
-  --texto: #1a1c17;
-  --texto-2: #3f423a;
-  --texto-3: #686a60;
-  --borda: rgba(26, 28, 23, .12);
-  --borda-forte: rgba(26, 28, 23, .26);
-  --barra: #f2f0e8;
-  --barra-texto: #1a1c17;
-  --vidro: rgba(251, 250, 246, .96);
-  --realce: rgba(26, 28, 23, .05);
-  --acento: #c95400;
-  --acento-forte: #a94600;
+  --fundo: #e6eaf0;
+  --superficie: #ffffff;
+  --superficie-2: #f3f5f8;
+  --superficie-3: #e1e6ed;
+  --texto: #0e131a;
+  --texto-2: #283240;
+  --texto-3: #4b5667;
+  --borda: #c9d0da;
+  --borda-forte: #8c97a8;
+  --barra: #ffffff;
+  --barra-texto: #0e131a;
+  --vidro: rgba(255, 255, 255, .97);
+  --realce: rgba(14, 19, 26, .05);
+  --acento: #b45309;
+  --acento-forte: #92400e;
   --acento-texto: #ffffff;
-  --acento-tinta: rgba(201, 84, 0, .10);
-  --primaria: #c95400;
-  --primaria-escura: #a94600;
+  --acento-tinta: rgba(180, 83, 9, .10);
+  --primaria: #b45309;
+  --primaria-escura: #92400e;
   --sombra: 0 1px 0 rgba(26, 28, 23, .08), 0 6px 16px rgba(26, 28, 23, .12);
 }
 
@@ -372,3 +372,27 @@ html[data-tema="claro"] .leaflet-container { background: var(--fundo); }
 .chip-camada { border-radius: var(--raio); font-family: var(--fonte); font-weight: 500; letter-spacing: 0; text-transform: none; }
 .chip-camada:hover { border-color: var(--borda-forte); color: var(--texto); }
 .chip-camada[aria-pressed="true"] { border-color: color-mix(in srgb, var(--texto) 34%, transparent); background: var(--superficie-3); color: var(--texto); }
+
+/* ---------- Leitura (1.24.1): nada pequeno demais nem apagado demais ---- */
+.rotulo, .ficha-bloco h3, .dados dt, .ficha-dados dt, .kv dt, .detalhe-fato dt, .ficha-sub h3, .menu-grupo h3, .menu-grupo-titulo,
+.camadas-rotulo, .grupo-camadas h5, .rel-grupo-titulo, .pz-titulo, .te-bloco h3, .dash-cab, .dash-sub h4, .dash-kpi-rotulo,
+.painel-prazos-titulo, .detalhe-tipo, .passagem-rotulo, .menu-tema-rotulo, .convites-titulo, .acesso-sub, .icones-titulo, .cmd-rapidos-rotulo,
+.secao-form > .secao-titulo, .tabela-hist th, .tabela-pod th, .sci2-tabela th, .meteo-stat span, .info-ponto-rotulo, .info-ponto-titulo {
+  font-size: .8rem; color: var(--texto-2);
+}
+.btn { font-weight: 600; }
+.acoes-topo .btn-acao-topo .rotulo-acao { font-weight: 600; }
+@media (min-width: 861px) { .acoes-topo .btn-acao-topo .rotulo-acao { font-size: .7rem; } }
+.acoes-mapa .btn-acao-topo { font-size: .7rem; font-weight: 600; min-height: 56px; }
+.acoes-mapa .btn-acao-topo .zona-extra { font-size: .62rem; color: var(--texto-2); }
+.barra-mapa { width: 70px; }
+@media (max-width: 860px) { .barra-mapa { width: 64px; } }
+.acoes-participantes .btn-acao-topo { font-size: .82rem; font-weight: 600; }
+.zona-extra, .menu-estado { color: var(--texto-2); }
+.painel-topo .titulo-op span, .versao-selo { color: var(--texto-2); }
+.lista-item.selecionado { box-shadow: inset 3px 0 0 var(--acento); }
+.campo::placeholder { color: var(--texto-3); opacity: 1; }
+html[data-tema="claro"] .seg-opcao[aria-checked="true"], html[data-tema="claro"] .seg-opcao[aria-pressed="true"] { background: var(--acento); color: var(--acento-texto); box-shadow: none; }
+html[data-tema="claro"] .chip-camada { color: var(--texto-2); }
+html[data-tema="claro"] .chip-camada[aria-pressed="true"] { border-color: var(--borda-forte); background: var(--superficie-3); color: var(--texto); }
+html[data-tema="claro"] .lista-item.selecionado { background: var(--acento-tinta); }

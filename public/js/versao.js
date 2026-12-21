@@ -9,10 +9,13 @@
 (function (raiz) {
   'use strict';
 
-  var NUMERO = '1.24.0';
+  var NUMERO = '1.24.1';
   var DATA = '2026-12-21';
   // Mais recente primeiro. Textos curtos, para quem usa (não para quem programa).
   var NOVIDADES = [
+    { versao: '1.24.1', data: '2026-12-21', itens: [
+      'Cores mais fáceis de enxergar: fundo grafite neutro, texto mais claro, bordas visíveis e o destaque volta a ser âmbar. Rótulos pequenos ficaram maiores e mais fortes (botões da barra do mapa, do cabeçalho e da coluna de participantes). O tema claro ficou branco, com texto escuro e mais contraste.',
+    ] },
     { versao: '1.24.0', data: '2026-12-21', itens: [
       'Layout montado por você: toque no cadeado "Layout" no cabeçalho (ou Ferramentas › Personalizar layout) e arraste qualquer botão entre o cabeçalho, a coluna de participantes, a barra do mapa e o menu Ferramentas. Funciona com mouse e com o dedo; no celular dá para tocar no botão e escolher a área.',
       'Novo arranjo padrão: Convidar, Mensagens, Mensagem para todos e Grupos ficam na coluna de participantes; Camadas, Dia, Tempo, Régua, Medir e Ir para coordenada ficam numa barra no lado do mapa; o cabeçalho fica com o planejamento da busca (Marcar ponto, Setor, Trilha, Foto, POA/POD, Dashboard).',

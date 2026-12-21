@@ -328,7 +328,7 @@
       });
     }
     // Lista de recursos para escolher: os de sempre, os que você já acrescentou (guardados neste aparelho) e os de Recursos (SCI)
-    var RECURSOS_PADRAO = ['ABS BM 13629 3ºBBM/2CIA/3PEL - Rolândia', 'ABRESC BM 004 - Canil Setorial 3° BBM', 'ABRESC BM 005 - Canil Setorial 3° BBM'];
+    var RECURSOS_PADRAO = [];
     function recursosGuardados() { try { var l = JSON.parse(localStorage.getItem('gbs-recursos-cb') || '[]'); return Array.isArray(l) ? l.filter(function (x) { return typeof x === 'string' && x; }) : []; } catch (e) { return []; } }
     function guardarRecurso(t) { try { var l = recursosGuardados(); if (l.indexOf(t) === -1) { l.push(t); localStorage.setItem('gbs-recursos-cb', JSON.stringify(l.slice(-200))); } } catch (e) { /* sem armazenamento: vale só nesta tela */ } }
     var catalogo = [];
@@ -350,7 +350,7 @@
     }
     var btnAddRec = UI.el('button', { classe: 'btn btn-escuro', type: 'button', id: id('rec-add'), texto: 'Adicionar', onclick: adicionarRecurso });
     // Não está na lista? Cadastra o recurso novo na lista (fica para as próximas vezes) e já o escolhe.
-    var txtNovo = UI.el('input', { classe: 'campo', id: id('rec-novo'), maxlength: '300', autocomplete: 'off', placeholder: 'Ex.: ABS BM 13629 3ºBBM/2CIA/3PEL - Rolândia' });
+    var txtNovo = UI.el('input', { classe: 'campo', id: id('rec-novo'), maxlength: '300', autocomplete: 'off', placeholder: 'Ex.: Viatura de resgate - unidade' });
     function salvarNovoRecurso() {
       var t = txtNovo.value.replace(/\s+/g, ' ').trim();
       if (!t) { txtNovo.focus(); return; }
@@ -377,7 +377,7 @@
     }
     desenharRecursos();
     var grupoProc = UI.el('div', { classe: 'grupo' }, [UI.el('span', { classe: 'rotulo', texto: 'Procedimentos de busca realizados' }), gradeProc, procOutros]);
-    var grupoRec = UI.el('div', { classe: 'grupo' }, [UI.el('span', { classe: 'rotulo', texto: 'Recursos do Corpo de Bombeiros empregados' }), ulRec, vazioRec,
+    var grupoRec = UI.el('div', { classe: 'grupo' }, [UI.el('span', { classe: 'rotulo', texto: 'Recursos da corporação empregados' }), ulRec, vazioRec,
       UI.el('div', { classe: 'cad-recurso-novo' }, [selRec, btnAddRec]),
       btnNovo, blocoNovo,
       UI.el('small', { classe: 'muted', texto: 'Escolha o recurso na lista e clique em Adicionar. Não está na lista? Use "Novo recurso na lista": ele passa a aparecer aqui nas próximas vezes (neste aparelho). Os adicionados podem ser editados ou removidos.' })]);

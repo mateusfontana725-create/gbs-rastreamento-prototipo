@@ -187,7 +187,7 @@
       [String(registrosDiario(d).length), 'registros no diário'],
       [String(d.fotos.length), 'fotos'],
     ];
-    // Logo do Corpo de Bombeiros também na capa (acima do título), como no cabeçalho das páginas
+    // Logo (se houver) também na capa (acima do título), como no cabeçalho das páginas
     var topo = recursos.logo ? [{ image: recursos.logo, width: 180, margin: [0, 26, 0, 22] }] : [];
     return topo.concat([
       { text: 'RELATÓRIO FINAL DETALHADO DE OPERAÇÃO', style: 'sobretitulo', margin: [0, recursos.logo ? 0 : 30, 0, 6] },
@@ -495,7 +495,7 @@
   }
 
   /* ---------- documento ------------------------------------------------- */
-  // IPO (Informe Padrão de Ocorrência): mesma ordem e rótulos do modelo do CBMPR.
+  // IPO (Informe Padrão de Ocorrência): mesma ordem e rótulos do modelo do informe.
   // Opções aparecem como "(X)" marcada e "(   )" não marcada, como no formulário impresso.
   function marcas(lista, valores) {
     var marcados = [].concat(valores || []);
@@ -517,9 +517,9 @@
     return (d.diario || []).filter(function (e) { return ['procedimento', 'recurso', 'desdobramento'].indexOf(e.tipo) === -1; });
   }
 
-  // Dados da ocorrência, no formato do IPO do CBMPR (Ipo.itens: a mesma montagem do texto que vai para o WhatsApp).
+  // Dados da ocorrência, no formato do IPO (Ipo.itens: a mesma montagem do texto que vai para o WhatsApp).
   // As fichas das vítimas (com foto) vêm logo depois do informe.
-  // dia: 'AAAA-MM-DD' ou nulo; acumulado: o IPO acumulado até o dia (como o modelo do CBMPR) em vez de só o dia
+  // dia: 'AAAA-MM-DD' ou nulo; acumulado: o IPO acumulado até o dia (como o modelo do informe) em vez de só o dia
   // opc.quebrarAntes: RegExp do rótulo que começa numa página nova (IPO geral: "Buscas preliminares…")
   function blocoIpo(d, dia, acumulado, opc) {
     opc = opc || {};
@@ -565,7 +565,7 @@
     return [
       { text: 'IPO: ' + i.destinatarios, style: 'h2', pageBreak: 'before', margin: [0, 0, 0, 2] },
       { text: 'Informe Padrão de Ocorrência - IPO', style: 'h1', margin: [0, 0, 0, 4] },
-      { text: 'ATENÇÃO: uso exclusivo nos grupos do CBMPR.', style: 'nota', margin: [0, 0, 0, 12] },
+      { text: 'ATENÇÃO: uso exclusivo nos grupos da corporação.', style: 'nota', margin: [0, 0, 0, 12] },
     ].concat(blocoIpo(d))
       .concat(vitimas.length ? [subtitulo('Ficha da(s) vítima(s)')].concat(vitimas) : [])
       .concat([ficha([
@@ -765,7 +765,7 @@
     var comoAconteceu = paragrafos(ipo.imprensa_como);
     if (!comoAconteceu.length) {
       comoAconteceu = [
-        'O Corpo de Bombeiros foi acionado em ' + dataHora(inicio) + (vit.length ? ' para procurar ' + (vit.length === 1 ? vit[0] : vit.length + ' pessoas') : ' para uma operação de busca') + (local ? ', na região de ' + local : '') + '.',
+        'A equipe foi acionada em ' + dataHora(inicio) + (vit.length ? ' para procurar ' + (vit.length === 1 ? vit[0] : vit.length + ' pessoas') : ' para uma operação de busca') + (local ? ', na região de ' + local : '') + '.',
       ];
     }
     // Estratégia: idem
@@ -786,7 +786,7 @@
     ].filter(Boolean);
     // Forças: bombeiros, voluntários e os órgãos de apoio
     var forcas = [];
-    if (ativos.length) forcas.push('Corpo de Bombeiros: ' + militares + (militares === 1 ? ' militar' : ' militares') + (militaresDia ? ' (' + militaresDia + ' militares-dia no total)' : '') +
+    if (ativos.length) forcas.push('Equipe: ' + militares + (militares === 1 ? ' militar' : ' militares') + (militaresDia ? ' (' + militaresDia + ' militares-dia no total)' : '') +
       ((d.grupos || []).length ? ', em ' + d.grupos.length + (d.grupos.length === 1 ? ' equipe' : ' equipes') : ''));
     if (voluntarios) forcas.push('Voluntários e civis: ' + voluntarios);
     orgaos.forEach(function (o) { forcas.push(o); });
@@ -841,13 +841,13 @@
         subject: o.assunto,
         creator: 'Rastreamento GBS',
       },
-      // Cabeçalho das páginas seguintes à capa: logo do Corpo de Bombeiros à esquerda e
-      // código da operação à direita (sem a logo, sai só o nome da corporação).
+      // Cabeçalho das páginas seguintes à capa: logo à esquerda (se houver) e
+      // código da operação à direita (sem a logo, sai só o nome do sistema).
       header: function (pagina) {
         if (pagina === 1 && !o.cabecalhoNaPrimeira) return null;
         var marca = recursos.logo
           ? { image: recursos.logo, width: 112 }
-          : { text: 'CORPO DE BOMBEIROS MILITAR', fontSize: 8, bold: true, color: COR.texto };
+          : { text: 'RASTREAMENTO GBS', fontSize: 8, bold: true, color: COR.texto };
         return {
           margin: [40, 14, 40, 0],
           stack: [
@@ -1185,7 +1185,7 @@
     // dados gerais da ocorrência (o que vale para a operação inteira)
     if (I) {
       conteudo.push({ text: 'Dados da ocorrência', style: 'h1', pageBreak: 'before', margin: [0, 0, 0, 4] });
-      conteudo.push({ text: 'ATENÇÃO: uso exclusivo nos grupos do CBMPR.', style: 'nota', margin: [0, 0, 0, 10] });
+      conteudo.push({ text: 'ATENÇÃO: uso exclusivo nos grupos da corporação.', style: 'nota', margin: [0, 0, 0, 10] });
       var lista = I.itens(op, { vitimas: d.vitimas || [], geral: true, coordenada: function (lat, lng) { return coord(lat, lng); } });
       var atual = [];
       lista.forEach(function (x) {
@@ -1292,7 +1292,7 @@
     return { grad: m ? m[1] : '—', qra: qra || t };
   }
 
-  // Relatório IPO (curto): o IPO de cada dia no modelo do CBMPR e, embaixo, o resumo do dia: militares (graduação e QRA),
+  // Relatório IPO (curto): o IPO de cada dia no modelo do informe e, embaixo, o resumo do dia: militares (graduação e QRA),
   // setores varridos, trilhas feitas (números e mapa) e pontos de interesse. p = { dias: separarDias(...), subtitulo, titulo, marca }.
   // recursos.mapasDia[dia] = mapa do dia (só quando o período é curto).
   // Seções que o IPO (diário e geral) pode ter. O padrão é o formato de sempre; "Personalizar" (relatorio.js) liga e desliga
@@ -1408,7 +1408,7 @@
     if (recursos.logo) conteudo.push({ image: recursos.logo, width: 120, margin: [0, 0, 0, 8] });
     conteudo.push({ text: 'IPO: ' + (i.destinatarios || ''), style: 'h2', margin: [0, 0, 0, 2] });
     conteudo.push({ text: 'Informe Padrão de Ocorrência - IPO · diário', style: 'h1', margin: [0, 0, 0, 2] });
-    conteudo.push({ text: 'ATENÇÃO: uso exclusivo nos grupos do CBMPR.  ·  ' + p.subtitulo, style: 'nota', margin: [0, 0, 0, 10] });
+    conteudo.push({ text: 'ATENÇÃO: uso exclusivo nos grupos da corporação.  ·  ' + p.subtitulo, style: 'nota', margin: [0, 0, 0, 10] });
     dias.forEach(function (x, k) {
       var topo = { text: 'IPO do dia ' + x.dia.split('-').reverse().join('/') + (x.numero ? '  ·  ' + x.numero + 'º dia' : ''), style: 'h2', margin: [0, k ? 0 : 4, 0, 6] };
       if (k) topo.pageBreak = 'before';
@@ -1503,7 +1503,7 @@
     return documento(d, recursos, conteudo, { titulo: p.titulo, assunto: 'Informe Padrão de Ocorrência (IPO)', marca: p.marca });
   }
 
-  // IPO GERAL da operação (curto): o IPO inteiro no modelo do CBMPR (todos os dias juntos, sem separar por dia), o mapa
+  // IPO GERAL da operação (curto): o IPO inteiro no modelo do informe (todos os dias juntos, sem separar por dia), o mapa
   // geral, os participantes, as trilhas feitas e os pontos de interesse. Opcional: um mapa de cada trilha
   // (recursos.mapasTrilhaGeral[id]), o mapa dos pontos (recursos.mapaPontosGeral) e um de cada setor; seções por p.secoes.
   function montarIpoGeral(d, recursos, p) {
@@ -1518,7 +1518,7 @@
     if (recursos.logo) conteudo.push({ image: recursos.logo, width: 120, margin: [0, 0, 0, 8] });
     conteudo.push({ text: 'IPO: ' + (i.destinatarios || ''), style: 'h2', margin: [0, 0, 0, 2] });
     conteudo.push({ text: 'Informe Padrão de Ocorrência - IPO · geral da operação', style: 'h1', margin: [0, 0, 0, 2] });
-    conteudo.push({ text: 'ATENÇÃO: uso exclusivo nos grupos do CBMPR.  ·  ' + (p.subtitulo || ''), style: 'nota', margin: [0, 0, 0, 10] });
+    conteudo.push({ text: 'ATENÇÃO: uso exclusivo nos grupos da corporação.  ·  ' + (p.subtitulo || ''), style: 'nota', margin: [0, 0, 0, 10] });
     // junta os dias: cada pessoa uma vez, com todos os trechos
     var porId = {}, ordem = [], pontos = [], vistosP = {};
     dias.forEach(function (x) {

@@ -57,7 +57,7 @@ function esquema(naturezas) {
 }
 
 const REGRAS = [
-  'Você extrai dados de um relato falado para preencher o formulário de abertura de uma operação do Corpo de Bombeiros (CBMPR).',
+  'Você extrai dados de um relato falado para preencher o formulário de abertura de uma operação de busca e salvamento.',
   'Use SOMENTE o que está no texto. Campo que não foi dito fica null (ou lista vazia). Nunca invente nomes, idades, locais nem coordenadas.',
   'Não tome decisões nem faça recomendações: só organize o que foi dito. Responda em português do Brasil, só com o JSON pedido.',
 ].join(' ');

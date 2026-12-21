@@ -252,7 +252,7 @@ legível, elas não aparecem.
 
 ### Relatórios IPO e Diário, separados (versão 1.3.0)
 
-- **IPO (curto):** o IPO no modelo do CBMPR (o mesmo informe do texto do WhatsApp: local, vítima, procedimentos, recursos,
+- **IPO (curto):** o IPO no modelo do informe (o mesmo informe do texto do WhatsApp: local, vítima, procedimentos, recursos,
   efetivo, desdobramentos, órgãos de apoio e a situação ao fim do dia) e, embaixo, os **militares do dia só com graduação e
   QRA** (civis só em número, sem nome), os **setores varridos**, as **trilhas feitas** (pessoas em campo, quilômetros e o mapa
   do dia em satélite) e os **pontos de interesse do dia**, tudo resumido. Só baixa (não fica guardado).
@@ -269,14 +269,14 @@ legível, elas não aparecem.
 - **Só aparece o que existe:** "trilha" é quem tem linha desenhada no dia (pontos só dentro da base, ou apagados com a
   borracha, não contam); sem trilha, setor ou ponto no dia, a seção correspondente não aparece. O IPO não tem mais "Setores
   varridos".
-- **O IPO sai COMPLETO, com "Não apurado":** o relatório IPO e o texto do WhatsApp trazem todos os campos do modelo do CBMPR
+- **O IPO sai COMPLETO, com "Não apurado":** o relatório IPO e o texto do WhatsApp trazem todos os campos do modelo
   (unidade, RGO, natureza, localidade, início, meio líquido, coordenada, nº de pessoas perdidas, sexo/idade, nome e origem da
   vítima, desaparecimento, acionamento, buscas preliminares, possibilidade de vida, procedimentos, contexto, recursos, efetivo,
   desdobramentos, órgãos de apoio, imagens e responsável). O que não foi preenchido sai como **Não apurado**. De onde vem cada
   um: natureza/local/início/contexto em **Dados da operação** (a natureza, se faltar, vem do tipo da operação); nome, sexo,
   idade e origem da vítima, e o nº de pessoas perdidas, das **fichas de vítima**; o resto, do **IPO (Diário)**.
 - **O formulário do IPO tem todos os campos** (IPO (Diário) › Dados da ocorrência › Editar): unidade, RGO, **natureza**
-  (lista do CBMPR, pode escrever outra), localidade, **início das operações**, coordenada, acionamento, desaparecimento, tipo
+  (lista de sugestões, pode escrever outra), localidade, **início das operações**, coordenada, acionamento, desaparecimento, tipo
   de meio líquido, **nº de pessoas perdidas**, **nome, sexo, idade, origem e documento da vítima** (quando não há ficha de
   vítima; com ficha, vale a ficha), buscas preliminares, possibilidade de vida, procedimentos, **contexto do desaparecimento**,
   recursos, órgãos de apoio e imagens. Natureza, início e contexto vêm preenchidos do cadastro e só ficam guardados no IPO se
@@ -348,7 +348,7 @@ legível, elas não aparecem.
 - **Mapa geral enquadrado na área da operação** (resumido, final, diário e comando): o centro é o local da operação (sem
   ele, a base; sem base, o meio dos setores) e o raio cobre todos os setores, com 1 km no mínimo. Quem entrou na operação
   de outra cidade não puxa mais o mapa para longe; uma nota abaixo do mapa diz o raio e avisa quando ficou algo de fora.
-- **IPO num lugar só** (Ferramentas → IPO, Relatórios → IPO ou Dados da operação → IPO), na ordem do informe do CBMPR:
+- **IPO num lugar só** (Ferramentas → IPO, Relatórios → IPO ou Dados da operação → IPO), na ordem do informe:
   unidade e RGO, localidade escrita (não some ao marcar o ponto no mapa), coordenada de referência (em branco: o último
   local visto da ficha ou o local da operação), acionamento do CB, desaparecimento provável, vítimas pelas fichas (com o
   documento), buscas preliminares, possibilidade de vida, procedimentos (agora com K9, drone, varredura terrestre, dentro
@@ -1750,7 +1750,7 @@ zigue-zague com a pessoa parada. A versão atual junta as duas coisas:
   por **Técnica** (IBM Plex, a anterior) ou **Do aparelho** (a letra do sistema). Vale também no Modo SCI e no dashboard em
   janela própria. A página do participante não muda.
 - A barra superior tem só **Mensagens** e **Ferramentas** (☰).
-- **Brasão** do Corpo de Bombeiros Militar do Paraná no cabeçalho do painel (login, operações e responsáveis), no lugar da antiga marca "GBS" (`public/img/brasao-cbmpr.png`). A página do participante não muda.
+- **Marca no cabeçalho**: ícone neutro "GBS" (`public/img/icone-gbs.png`) no cabeçalho do painel, da página do participante e do treinamento de cães, como ícone da aba e dos aplicativos Android (1.23.1: o brasão e as menções à corporação foram retirados por enquanto).
 - **Filtros nas listas** (muito dado, então dá para reduzir a tela): em **operações**, busca por nome, local ou descrição (sem acento), situação (ativas ou encerradas), criador (**criadas por mim** ou **por outros**; só aparece para administrador, que enxerga todas) e período do acionamento, com **Limpar**; em **responsáveis**, busca por nome ou e-mail, situação (com acesso ou desativados), papel (administradores ou responsáveis comuns) e **Limpar**. O contador mostra quantos itens aparecem.
 - **Painel Camadas** (botão sobre o mapa, canto superior direito, ao lado da lista): separa
   **Tipo de mapa** (Mapa · Topográfico · Satélite), **Visualização** (Plano 2D · Relevo 3D) e **Camadas
@@ -2095,7 +2095,7 @@ linhas dela saem do banco para **um arquivo JSON compactado (gzip) no Storage** 
 
 ### Relatório final (PDF)
 
-- **Capa e cabeçalho**: a **logo do Corpo de Bombeiros Militar do Paraná** aparece no topo da capa e, a partir da segunda página, no cabeçalho (`public/img/logo-cbmpr.png`, carregada no navegador e embutida no PDF) fica à esquerda, com o código da operação e a marca "DOCUMENTO RESTRITO" à direita. A **mesma logo** aparece no topo da capa, acima do título.
+- **Capa e cabeçalho**: sem logo por enquanto (`LOGO_RELATORIO` vazio em `relatorio.js`); o cabeçalho das páginas sai com "RASTREAMENTO GBS" e o código da operação. Para voltar a ter logo, ponha a imagem em `public/img/` e o nome em `LOGO_RELATORIO`.
 - **Ferramentas → Relatório final (PDF)** (ou **Relatório final (PDF)** no menu **⋮** da linha na lista de operações). Só responsáveis da operação
   (o banco confere em `relatorio_operacao`).
 - O **desfecho** (vítima localizada com vida / em óbito / não localizada / outro, com descrição) é registrado antes, no modal
@@ -2250,7 +2250,7 @@ Não existe formulário separado: o IPO **é** o cadastro. Os campos ficam num s
   ou "Desdobramento do dia". Cada um tem data e hora do fato e pode ser editado (fica no histórico).
 - O relatório final começa, depois da capa, com a ocorrência no formato do IPO (é a única seção de cadastro, sem repetir
   dados) e na mesma ordem do modelo ("IPO: 2 CRBM / 3 BBM",
-  "ATENÇÃO: uso exclusivo nos grupos do CBMPR", opções com "(X)" marcada e "( )" não marcada). Os procedimentos
+  "ATENÇÃO: uso exclusivo nos grupos da corporação", opções com "(X)" marcada e "( )" não marcada). Os procedimentos
   marcados vêm do diário, com a hora de cada um; recursos e desdobramentos também saem com data e hora.
 - **Retenção:** hoje o IPO **não** é apagado pela limpeza de dados da operação. Ele tem nome, documento e dados da vítima, então isso precisa de decisão: apagar junto com os dados pessoais, ou manter como registro oficial.
 - Operações salvas com o formulário separado de IPO (só de teste) não são convertidas: os campos novos começam vazios.

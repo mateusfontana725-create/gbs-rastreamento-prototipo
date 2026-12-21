@@ -5,5 +5,5 @@
       <solid android:color="@color/icone_fundo" />
     </shape>
   </item>
-  <item android:drawable="@drawable/ic_brasao_frente" />
+  <item android:drawable="@drawable/ic_logo_frente" />
 </layer-list>

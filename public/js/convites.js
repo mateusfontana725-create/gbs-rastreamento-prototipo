@@ -29,10 +29,10 @@
   function textoConvite(c) {
     var op = P.op(), link = linkDo(c);
     if (c.tipo === 'responsavel') {
-      return 'Olá, ' + c.nome + '! Você foi convidado para acompanhar como responsável a operação "' + op.codigo + '" do Corpo de Bombeiros.\n' +
+      return 'Olá, ' + c.nome + '! Você foi convidado para acompanhar como responsável a operação "' + op.codigo + '".\n' +
         'Abra o painel e entre com a sua conta de responsável:\n' + link;
     }
-    return 'Olá, ' + c.nome + '! Você foi convidado para participar da operação de busca "' + op.codigo + '" do Corpo de Bombeiros' +
+    return 'Olá, ' + c.nome + '! Você foi convidado para participar da operação de busca "' + op.codigo + '"' +
       (c.tipo === 'militar' ? ' (link para bombeiros)' : '') + '.\nAbra o link no celular, toque em COMEÇAR e permita a localização:\n' + link;
   }
   function linkWhatsApp(c) { return 'https://wa.me/' + c.telefone + '?text=' + encodeURIComponent(textoConvite(c)); }

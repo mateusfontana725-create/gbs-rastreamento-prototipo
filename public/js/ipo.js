@@ -1,12 +1,12 @@
 /* =====================================================================
- * ipo.js — Informe Padrão de Ocorrência (IPO) do CBMPR: listas de opções e limpeza dos
+ * ipo.js — Informe Padrão de Ocorrência (IPO): listas de opções e limpeza dos
  * dados antes de salvar. Os campos ficam no próprio cadastro da operação (cadastro.js),
  * que é o mesmo formulário do IPO. Procedimentos, recursos e desdobramentos vão para o diário.
  * ===================================================================== */
 (function (raiz) {
   'use strict';
 
-  var DESTINO_PADRAO = '2 CRBM / 3 BBM';
+  var DESTINO_PADRAO = '';
   var MEIOS = [['mar', 'Mar'], ['rio', 'Rio'], ['lago', 'Lago/represa/tanque'], ['cachoeira', 'Cachoeira']];
   var BUSCAS = [['sim', 'Sim'], ['nao', 'Não'], ['ainda_nao', 'Ainda não foi possível'], ['sem_necessidade', 'Sem necessidade (vítimas certamente perdidas)']];
   // De onde vem a hora do último momento visto: ausente não é "agora" nem zero
@@ -190,7 +190,7 @@
   }
 
   // Dados do formulário → objeto limpo, com tudo dentro dos limites que o banco aceita.
-  // Campos do informe real (CBMPR): unidade e RGO no cabeçalho, localidade escrita, coordenada de referência, hora do
+  // Campos do informe: unidade e RGO no cabeçalho, localidade escrita, coordenada de referência, hora do
   // acionamento do CB, procedimentos marcados, recursos, efetivo e desdobramentos de cada dia e órgãos de apoio.
   function normalizarIpo(raw) {
     raw = raw || {};
@@ -235,7 +235,7 @@
   }
 
   /* ---------- O informe montado (texto do WhatsApp e relatório) ----------
-   * itens(op, extra) devolve a lista, na ordem do IPO do CBMPR, de { rotulo, valor } (texto numa linha),
+   * itens(op, extra) devolve a lista, na ordem do IPO, de { rotulo, valor } (texto numa linha),
    * { rotulo, linhas } (lista embaixo) ou { rotulo, marcas: [[texto, marcado]] } (as opções "( X )").
    * extra: { vitimas (fichas), diario (registros procedimento/recurso/desdobramento), coordenada (fn lat,lng → texto) }.
    * Usado pelo texto para o WhatsApp e pela seção do IPO nos relatórios: os dois saem iguais. */
@@ -277,7 +277,7 @@
     }
     var diario = extra.diario || [];
     var umDia = extra.dia ? ipoDoDia(op.ipo, extra.dia, diario) : null;
-    // extra.ate ('AAAA-MM-DD'): o IPO ACUMULADO até aquele dia (como o modelo do CBMPR: o efetivo e os desdobramentos trazem todos
+    // extra.ate ('AAAA-MM-DD'): o IPO ACUMULADO até aquele dia (como o modelo do informe: o efetivo e os desdobramentos trazem todos
     // os dias até ali, e procedimentos, recursos e órgãos somam o que foi usado até ali). É o que se posta no grupo naquele dia.
     var ate = !umDia && extra.ate ? diaValido(extra.ate) : '';
     if (ate) {
@@ -303,7 +303,7 @@
     // Natureza: a do IPO; sem ela, a que vem do tipo da operação (assim a natureza nunca fica de fora se o tipo foi escolhido)
     if (!i.natureza) i.natureza = naturezaPadrao(op);
     var out = [];
-    // O IPO tem TODOS os campos do modelo do CBMPR; o que não foi preenchido sai como "Não apurado" (só os dados gerais do
+    // O IPO tem TODOS os campos do modelo; o que não foi preenchido sai como "Não apurado" (só os dados gerais do
     // Diário, extra.geral, omitem o vazio: ali os campos do dia ficam de fora de propósito).
     var NA = 'Não apurado';
     var completo = !extra.geral;
@@ -379,10 +379,11 @@
     return out;
   }
 
-  // Texto para colar no WhatsApp (negrito com *), no formato do IPO do CBMPR.
+  // Texto para colar no WhatsApp (negrito com *), no formato do IPO.
   function textoWhatsApp(op, extra) {
     var i = normalizarIpo((op || {}).ipo || {});
-    var l = ['*' + (i.destinatarios || DESTINO_PADRAO) + ' - Informe Padrão de Ocorrência (IPO)*', '', '*ATENÇÃO: uso exclusivo nos grupos do CBMPR.* ', '__________________________________________ ', ''];
+    var dest = i.destinatarios || DESTINO_PADRAO;
+    var l = ['*' + (dest ? dest + ' - ' : '') + 'Informe Padrão de Ocorrência (IPO)*', '', '*ATENÇÃO: uso exclusivo nos grupos da corporação.* ', '__________________________________________ ', ''];
     if (extra && (extra.dia || extra.ate)) l.push('*IPO do dia ' + diaBr(extra.dia || extra.ate) + (extra.ate && !extra.dia ? ' (acumulado)' : '') + '*', '');
     itens(op, extra).forEach(function (x) {
       if (x.cabecalho) { l.push('*' + x.cabecalho + '*'); return; }

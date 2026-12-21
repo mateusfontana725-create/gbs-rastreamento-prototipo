@@ -1,5 +1,5 @@
 /* =====================================================================
- * ipo-form.js — tela do IPO (Informe Padrão de Ocorrência do CBMPR), num lugar só e na ordem do informe.
+ * ipo-form.js — tela do IPO (Informe Padrão de Ocorrência), num lugar só e na ordem do informe.
  *   Antes o IPO ficava espalhado: parte no cadastro da operação, parte nas fichas das vítimas e os procedimentos,
  *   recursos e desdobramentos em registros soltos do diário. Esta tela junta tudo, com atalhos:
  *     - efetivo de cada dia preenchido pelos militares que estiveram no app naquele dia;
@@ -114,9 +114,9 @@
     var vit = extra.vitimas;
 
     // cabeçalho
-    var destino = el('input', { classe: 'campo', id: 'ipo-destino', maxlength: '120', value: ipo.destinatarios, placeholder: I.DESTINO_PADRAO });
-    var unidade = el('input', { classe: 'campo', id: 'ipo-unidade', maxlength: '120', value: ipo.unidade, placeholder: 'Ex.: 3º BBM/2ª CBM/3º PBM - Rolândia' });
-    var rgo = el('input', { classe: 'campo mono', id: 'ipo-rgo', maxlength: '40', value: ipo.rgo, placeholder: 'Ex.: 20263BBM12221' });
+    var destino = el('input', { classe: 'campo', id: 'ipo-destino', maxlength: '120', value: ipo.destinatarios, placeholder: 'Ex.: grupo regional' });
+    var unidade = el('input', { classe: 'campo', id: 'ipo-unidade', maxlength: '120', value: ipo.unidade, placeholder: 'Ex.: Batalhão/Companhia/Pelotão - Cidade' });
+    var rgo = el('input', { classe: 'campo mono', id: 'ipo-rgo', maxlength: '40', value: ipo.rgo, placeholder: 'Ex.: número do registro' });
     // local e horários
     var localidade = el('input', { classe: 'campo', id: 'ipo-localidade', maxlength: '300', value: ipo.localidade || op.local_endereco || '', placeholder: 'Ex.: Guaraci, Fazenda União - Rio Rondon' });
     var ulv = vit.filter(function (v) { return v.ulv_lat != null && v.ulv_lng != null; })[0];
@@ -126,7 +126,7 @@
     var desap = el('input', { classe: 'campo', id: 'ipo-desap', type: 'datetime-local', value: ipo.desaparecimento ? paraCampoData(ipo.desaparecimento) : '' });
     var desapQual = el('select', { classe: 'campo', id: 'ipo-desap-qual', 'aria-label': 'Origem da hora do desaparecimento' }, [el('option', { value: '', texto: 'Origem da hora…' })].concat(
       I.QUALIDADE_HORA.map(function (x) { return el('option', { value: x[0], selected: ipo.desaparecimento_qualidade === x[0] ? true : null, texto: x[1] }); })));
-    // natureza (com sugestões da lista do CBMPR; pode escrever outra) e início das operações: aqui mesmo, sem ir em Dados da operação
+    // natureza (com sugestões da lista; pode escrever outra) e início das operações: aqui mesmo, sem ir em Dados da operação
     var natureza = el('input', { classe: 'campo', id: 'ipo-natureza', maxlength: '300', list: 'ipo-naturezas', value: ipo.natureza || I.naturezaPadrao(op), placeholder: 'Ex.: BUSCA TERRESTRE – PESSOA', autocomplete: 'off' });
     var listaNaturezas = el('datalist', { id: 'ipo-naturezas' }, I.NATUREZAS.map(function (n) { return el('option', { value: n }); }));
     var inicio = el('input', { classe: 'campo', id: 'ipo-inicio', type: 'datetime-local', value: paraCampoData(ipo.inicio_operacoes || op.acionado_em) });
@@ -161,10 +161,10 @@
     var procOutros = el('input', { classe: 'campo', id: 'ipo-proc-outros', maxlength: '300', value: ipo.procedimentos_outros, placeholder: 'Outro procedimento (opcional)' });
     var procDiario = extra.diario.filter(function (e) { return e.tipo === 'procedimento'; }).length;
     // recursos e efetivo
-    var recursos = el('textarea', { classe: 'campo', id: 'ipo-recursos', rows: '4', maxlength: '4000', placeholder: 'Um por linha. Ex.:\nABS BM 13629 3ºBBM/2CIA/3PEL - Rolândia.\nABRESC BM 004 - Canil Setorial 3° BBM.' });
+    var recursos = el('textarea', { classe: 'campo', id: 'ipo-recursos', rows: '4', maxlength: '4000', placeholder: 'Um por linha. Ex.:\nViatura de resgate - unidade.\nViatura do canil - Canil Setorial 3° BBM.' });
     recursos.value = ipo.recursos_cb;
     var desdobDiario = extra.diario.filter(function (e) { return e.tipo === 'desdobramento'; }).length;
-    var orgaos = el('textarea', { classe: 'campo', id: 'ipo-orgaos', rows: '3', maxlength: '4000', placeholder: 'Um por linha. Ex.:\nPMPR: 02 PMs - Patrulha Rural\nDefesa Civil de Guaraci' });
+    var orgaos = el('textarea', { classe: 'campo', id: 'ipo-orgaos', rows: '3', maxlength: '4000', placeholder: 'Um por linha. Ex.:\nPolícia Militar: 02 PMs - Patrulha Rural\nDefesa Civil de Guaraci' });
     orgaos.value = ipo.orgaos_apoio;
     var impComo = el('textarea', { classe: 'campo', id: 'ipo-imp-como', rows: '4', maxlength: '3000', placeholder: 'Como aconteceu, em poucas linhas e sem nomes. Ex.: Um homem de 34 anos saiu para uma trilha na manhã de sábado e não retornou; a família acionou os Bombeiros à noite.' });
     impComo.value = ipo.imprensa_como;
@@ -310,8 +310,8 @@
       return el('label', { classe: 'linha-opcao' }, [cb, ' ' + p[1]]);
     }));
     var procOutros = el('input', { classe: 'campo', id: 'ipod-proc-outros', maxlength: '300', placeholder: 'Outro procedimento (opcional)' });
-    var recursos = el('textarea', { classe: 'campo', id: 'ipod-recursos', rows: '3', maxlength: '4000', placeholder: 'Um por linha. Ex.:\nABTS BM 1234 - 3º BBM\nDrone DJI M30 - SARP' });
-    var orgaos = el('textarea', { classe: 'campo', id: 'ipod-orgaos', rows: '3', maxlength: '4000', placeholder: 'Um por linha. Ex.:\nPMPR: 02 PMs - Patrulha Rural\nDefesa Civil' });
+    var recursos = el('textarea', { classe: 'campo', id: 'ipod-recursos', rows: '3', maxlength: '4000', placeholder: 'Um por linha. Ex.:\nViatura de salvamento - unidade\nDrone DJI M30 - SARP' });
+    var orgaos = el('textarea', { classe: 'campo', id: 'ipod-orgaos', rows: '3', maxlength: '4000', placeholder: 'Um por linha. Ex.:\nPolícia Militar: 02 PMs - Patrulha Rural\nDefesa Civil' });
     var situacao = el('textarea', { classe: 'campo', id: 'ipod-situacao', rows: '3', maxlength: '4000', placeholder: 'Como a busca ficou ao fim do dia e o que fica para o dia seguinte (setores pendentes, pistas a checar, apoio pedido…)' });
     var antigos = el('p', { classe: 'muted', hidden: true });
     var quem = el('p', { classe: 'muted', hidden: true });

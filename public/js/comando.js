@@ -5433,7 +5433,7 @@
       try {
         await navigator.share({
           title: 'Operação ' + op.codigo,
-          text: 'Operação de busca "' + op.codigo + '" — abra o link para compartilhar sua localização com a equipe do Corpo de Bombeiros:',
+          text: 'Operação de busca "' + op.codigo + '" — abra o link para compartilhar sua localização com a equipe:',
           url: entrada.value,
         });
       } catch (e) { /* cancelado */ }

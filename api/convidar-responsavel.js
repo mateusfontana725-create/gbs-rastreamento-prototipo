@@ -77,7 +77,7 @@ function montarMensagem(d, link) {
   if (d.senha) {
     const texto = [
       'Olá, ' + d.nome + '!', '',
-      d.convidado_por + ', do Corpo de Bombeiros, convidou você para acompanhar como responsável a operação "' + d.codigo + '".', '',
+      d.convidado_por + ', convidou você para acompanhar como responsável a operação "' + d.codigo + '".', '',
       'Dados de acesso ao painel:',
       'Login (seu e-mail): ' + d.email,
       'Senha provisória: ' + d.senha, '',
@@ -88,7 +88,7 @@ function montarMensagem(d, link) {
     const html = '<div style="font-family:Arial,Helvetica,sans-serif;max-width:520px;margin:0 auto;color:#111;line-height:1.5">' +
       '<h2 style="margin:0 0 12px">Acesso ao painel da operação “' + esc(d.codigo) + '”</h2>' +
       '<p>Olá, <strong>' + esc(d.nome) + '</strong>!</p>' +
-      '<p>' + esc(d.convidado_por) + ', do Corpo de Bombeiros, convidou você para acompanhar como responsável esta operação.</p>' +
+      '<p>' + esc(d.convidado_por) + ', convidou você para acompanhar como responsável esta operação.</p>' +
       '<table style="border-collapse:collapse;margin:14px 0"><tr><td style="padding:4px 14px 4px 0;color:#555">Login (seu e-mail)</td><td><strong>' + esc(d.email) + '</strong></td></tr>' +
       '<tr><td style="padding:4px 14px 4px 0;color:#555">Senha provisória</td><td><strong style="font-family:monospace;font-size:16px">' + esc(d.senha) + '</strong></td></tr></table>' +
       '<p style="margin:22px 0"><a href="' + esc(link) + '" style="background:#111;color:#fff;text-decoration:none;padding:12px 20px;border-radius:6px;display:inline-block;font-weight:bold">Abrir o painel</a></p>' +
@@ -98,14 +98,14 @@ function montarMensagem(d, link) {
   }
   const texto = [
     'Olá, ' + d.nome + '!', '',
-    d.convidado_por + ', do Corpo de Bombeiros, convidou você para acompanhar como responsável a operação "' + d.codigo + '".', '',
+    d.convidado_por + ', convidou você para acompanhar como responsável a operação "' + d.codigo + '".', '',
     'Entre com a sua senha de sempre:', link, '',
     'Se você não esperava este convite, ignore esta mensagem.',
   ].join('\n');
   const html = '<div style="font-family:Arial,Helvetica,sans-serif;max-width:520px;margin:0 auto;color:#111;line-height:1.5">' +
     '<h2 style="margin:0 0 12px">Operação “' + esc(d.codigo) + '”</h2>' +
     '<p>Olá, <strong>' + esc(d.nome) + '</strong>!</p>' +
-    '<p>' + esc(d.convidado_por) + ', do Corpo de Bombeiros, convidou você para acompanhar como responsável esta operação.</p>' +
+    '<p>' + esc(d.convidado_por) + ', convidou você para acompanhar como responsável esta operação.</p>' +
     '<p style="margin:22px 0"><a href="' + esc(link) + '" style="background:#111;color:#fff;text-decoration:none;padding:12px 20px;border-radius:6px;display:inline-block;font-weight:bold">Abrir o painel</a></p>' +
     '<p style="font-size:13px;color:#555">Entre com a sua senha de sempre. Se você não esperava este convite, ignore esta mensagem.</p></div>';
   return { assunto, texto, html };

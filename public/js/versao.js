@@ -9,10 +9,13 @@
 (function (raiz) {
   'use strict';
 
-  var NUMERO = '1.23.0';
-  var DATA = '2026-12-20';
+  var NUMERO = '1.23.1';
+  var DATA = '2026-12-21';
   // Mais recente primeiro. Textos curtos, para quem usa (não para quem programa).
   var NOVIDADES = [
+    { versao: '1.23.1', data: '2026-12-21', itens: [
+      'Sem brasão e sem menções à corporação por enquanto: o cabeçalho, a aba do navegador e os aplicativos usam um ícone neutro "GBS"; os relatórios saem sem logo; o IPO não traz mais unidade, recursos ou exemplos de uma corporação específica (o campo Destinatários começa vazio).',
+    ] },
     { versao: '1.23.0', data: '2026-12-20', itens: [
       'Menu › Usuários (antes "Configurações"): cadastro de usuários e a aba Perfis e permissões.',
       'Permissões por módulo: em cada perfil, para cada parte do painel (Operação, Participantes, Grupos, Setores, Pontos, Trilhas, Fotos, Mensagens, Relatórios, SCI, ferramentas…), marque se pode Visualizar, Criar, Editar e Excluir, e as outras ações do módulo (por exemplo Encerrar, Retomar ou Link público da operação). Desmarcar Visualizar desmarca o resto do módulo.',
@@ -148,7 +151,7 @@
       'Não achou o recurso na lista? "Novo recurso na lista" cadastra um novo, que passa a aparecer nas próximas vezes (neste aparelho). Os já adicionados dá para editar ou remover.',
     ] },
     { versao: '1.10.0', data: '2026-11-21', itens: [
-      'Novo relatório IPO geral, o primeiro da lista de Relatórios: o IPO da operação inteira, no modelo do CBMPR, curto e sem separar por dia. Traz o informe completo (procedimentos, recursos empregados, efetivo, desdobramentos, órgãos), o mapa da operação, os militares, as trilhas e os pontos de interesse.',
+      'Novo relatório IPO geral, o primeiro da lista de Relatórios: o IPO da operação inteira, curto e sem separar por dia. Traz o informe completo (procedimentos, recursos empregados, efetivo, desdobramentos, órgãos), o mapa da operação, os militares, as trilhas e os pontos de interesse.',
       'No IPO geral dá para marcar, se quiser: um mapa de cada trilha, o mapa dos pontos de interesse e um mapa de cada setor.',
     ] },
     { versao: '1.9.1', data: '2026-11-21', itens: [
@@ -158,7 +161,7 @@
       'Editar operação refeito como um formulário de verdade: uma coluna só, seções em blocos (Identificação, Local, Ocorrência, Solicitante, Busca, Procedimentos e recursos), campos um embaixo do outro, sem grade.',
       'Nº de pessoas perdidas e BMs diretamente envolvidos agora têm a opção "Não apurado".',
       'Documento da vítima (CPF, RG ou outro) na ficha: escolha o tipo e digite o número. Vai para o IPO.',
-      'Novo no formulário: procedimentos de busca realizados e recursos do Corpo de Bombeiros empregados. Escolha o recurso na lista (os cadastrados em Recursos), ou digite um que não esteja nela; dá para editar e remover os adicionados.',
+      'Novo no formulário: procedimentos de busca realizados e recursos da corporação empregados. Escolha o recurso na lista (os cadastrados em Recursos), ou digite um que não esteja nela; dá para editar e remover os adicionados.',
       'O GPS e o alerta de permanência em setor saíram do formulário: ficam em Dados da operação › Ajustar GPS e alertas.',
     ] },
     { versao: '1.8.3', data: '2026-11-19', itens: [
@@ -185,7 +188,7 @@
       'Formulário do IPO (Dados da ocorrência) com TODOS os campos do modelo para preencher: natureza, início das operações, tipo de meio líquido, nome, sexo, idade, origem e documento da vítima (quando não há ficha de vítima), nº de pessoas perdidas e contexto do desaparecimento, além dos que já tinha. Antes esses campos só existiam em outras telas (ou nem existiam), por isso faltavam no relatório.',
     ] },
     { versao: '1.7.1', data: '2026-11-19', itens: [
-      'IPO completo: o relatório e o texto do WhatsApp trazem TODOS os campos do modelo do CBMPR (unidade, RGO, natureza, localidade, início, meio líquido, coordenada, nº de pessoas perdidas, sexo/idade, nome e origem da vítima, desaparecimento, acionamento, buscas preliminares, possibilidade de vida, procedimentos, contexto, recursos, efetivo, desdobramentos, órgãos de apoio, imagens e responsável). O que não foi preenchido sai como "Não apurado" (antes o campo vazio simplesmente sumia).',
+      'IPO completo: o relatório e o texto do WhatsApp trazem TODOS os campos do modelo (unidade, RGO, natureza, localidade, início, meio líquido, coordenada, nº de pessoas perdidas, sexo/idade, nome e origem da vítima, desaparecimento, acionamento, buscas preliminares, possibilidade de vida, procedimentos, contexto, recursos, efetivo, desdobramentos, órgãos de apoio, imagens e responsável). O que não foi preenchido sai como "Não apurado" (antes o campo vazio simplesmente sumia).',
       'IPO de um dia = IPO acumulado até aquele dia, como no modelo: o efetivo e os desdobramentos trazem todos os dias até ali, e procedimentos, recursos e órgãos somam o que foi usado até ali. "Copiar IPO do dia" também.',
       'Natureza: sem a natureza do IPO, vale o tipo da operação.',
       'Mapa do dia centrado no local da operação: trilha ou ponto longe do local (quem estava longe da busca) não estica mais o zoom.',
@@ -224,7 +227,7 @@
       'Relatório Diário mais detalhado: trilhas do dia pessoa a pessoa (início, fim, tempo em campo, quilômetros e setores percorridos) e um bloco para cada setor trabalhado (situação, horários, equipes, responsável, observações, cronologia e mapa em satélite com as trilhas do dia).',
     ] },
     { versao: '1.3.0', data: '2026-11-18', itens: [
-      'Dois relatórios separados: IPO (curto, no modelo do CBMPR) e Diário (detalhado). Os dois podem ser de um dia, de um período ou de tudo até o momento, separados dia a dia.',
+      'Dois relatórios separados: IPO (curto) e Diário (detalhado). Os dois podem ser de um dia, de um período ou de tudo até o momento, separados dia a dia.',
       'Relatório IPO: o informe do dia, os militares só com graduação e QRA, os setores varridos, as trilhas feitas (com o mapa em satélite) e os pontos de interesse do dia, de forma resumida.',
       'Relatório Diário: o detalhe de cada dia (IPO do dia, pessoas em campo, mapa, setores, encontros, diário completo e pontos).',
     ] },

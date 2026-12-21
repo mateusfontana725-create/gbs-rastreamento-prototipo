@@ -68,7 +68,7 @@ console.log('IPO: texto para o WhatsApp (formato do 3º BBM)');
 const texto = I.textoWhatsApp(op, { vitimas, diario });
 teste('cabeçalho, unidade, RGO e natureza em negrito', () => {
   assert.ok(texto.startsWith('*3º BBM - Informe Padrão de Ocorrência (IPO)*'));
-  assert.ok(/\*ATENÇÃO: uso exclusivo nos grupos do CBMPR\.\*/.test(texto));
+  assert.ok(/\*ATENÇÃO: uso exclusivo nos grupos da corporação\.\*/.test(texto));
   assert.ok(/\*3º BBM\/2ª CBM\/3º PBM - Rolândia\*\n\*RGO 20263BBM12221\*\n\*Natureza: BUSCA TERRESTRE\/AQUÁTICA – PESSOA\*/.test(texto));
 });
 teste('datas no formato do informe', () => {
@@ -351,6 +351,12 @@ teste('relatórios: a trilha vem em trechos (não liga os lados de uma falha) e 
   assert.ok(!x.trilhas[0].segmentos.some((sg) => sg.some((p, i) => i && Math.abs(p[0] - sg[i - 1][0]) > 0.05)), 'nenhum trecho liga lugares distantes');
   const semTrechos = RP.separarDias(d, [Object.assign({}, t[0], { segmentos: undefined })], ['2026-11-15'])[0];
   assert.strictEqual(semTrechos.trilhas[0].segmentos.length, 1, 'banco antigo (sem trechos): um trecho só, como antes');
+});
+
+teste('sem destinatários, o cabeçalho do WhatsApp sai só com o nome do informe (sem unidade padrão)', () => {
+  assert.strictEqual(I.DESTINO_PADRAO, '');
+  const t = I.textoWhatsApp({ codigo: 'X', ipo: {} }, {});
+  assert.ok(t.startsWith('*Informe Padrão de Ocorrência (IPO)*'), t.slice(0, 60));
 });
 
 if (falhas) { console.log('\n' + falhas + ' falha(s)'); process.exit(1); }

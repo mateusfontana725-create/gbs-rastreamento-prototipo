@@ -573,9 +573,9 @@ html[data-tema="claro"] .btn.btn-icone.btn-ok { color: #15803d; }
 .menu-linha-item.perigo:hover { background: var(--perigo-claro); }
 @media (pointer: coarse) { .menu-linha-item { min-height: 46px; } }
 
-/* Brasão no cabeçalho do painel (no lugar do quadrado GBS) */
-img.marca-brasao { width: 44px; height: 44px; background: none; box-shadow: none; border-radius: 0; object-fit: contain; flex: none; }
-@media (max-width: 599px) { img.marca-brasao { width: 40px; height: 40px; } }
+/* Ícone GBS no cabeçalho do painel */
+img.marca-logo { width: 44px; height: 44px; background: none; box-shadow: none; border-radius: 0; object-fit: contain; flex: none; }
+@media (max-width: 599px) { img.marca-logo { width: 40px; height: 40px; } }
 
 /* Filtros das listas (operações e responsáveis) */
 .filtros { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0 6px; }

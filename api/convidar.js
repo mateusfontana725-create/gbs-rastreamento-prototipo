@@ -70,7 +70,7 @@ function montarMensagem(d, link) {
   const texto = [
     'Olá, ' + d.nome + '!',
     '',
-    d.responsavel + ', do Corpo de Bombeiros, convidou você para participar da operação de busca "' + d.operacao + '".',
+    d.responsavel + ', convidou você para participar da operação de busca "' + d.operacao + '".',
     '',
     'Abra o link no celular, toque em COMEÇAR e permita a localização. Seu celular passa a mostrar sua posição à equipe de busca:',
     link,
@@ -82,7 +82,7 @@ function montarMensagem(d, link) {
   const html = '<div style="font-family:Arial,Helvetica,sans-serif;max-width:520px;margin:0 auto;color:#111;line-height:1.5">' +
     '<h2 style="margin:0 0 12px">Convite para a busca “' + esc(d.operacao) + '”</h2>' +
     '<p>Olá, <strong>' + esc(d.nome) + '</strong>!</p>' +
-    '<p>' + esc(d.responsavel) + ', do Corpo de Bombeiros, convidou você para participar desta operação de busca.</p>' +
+    '<p>' + esc(d.responsavel) + ', convidou você para participar desta operação de busca.</p>' +
     '<p>Abra o link <strong>no celular</strong>, toque em <strong>COMEÇAR</strong> e permita a localização. ' +
     'Seu celular passa a mostrar sua posição à equipe de busca.</p>' +
     '<p style="margin:22px 0"><a href="' + esc(link) + '" style="background:#111;color:#fff;text-decoration:none;padding:12px 20px;border-radius:6px;display:inline-block;font-weight:bold">Abrir e começar</a></p>' +

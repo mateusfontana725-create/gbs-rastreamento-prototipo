@@ -39,7 +39,7 @@ assert.ok(!json.includes('DOCUMENTO RESTRITO'), 'sem a marca de documento restri
 assert.ok(json.includes('Vítima localizada com vida'), 'desfecho geral');
 // resumo em texto: tipo, datas, quantas pessoas e equipes, setores (sem nomes)
 assert.ok(json.includes('Resumo'), 'seção de resumo');
-assert.ok(json.includes('Corpo de Bombeiros: 1 militar') && json.includes('em 2 equipes') && json.includes('Voluntários e civis: 1'), 'forças contam militares, voluntários e equipes (sem a removida)');
+assert.ok(json.includes('Equipe: 1 militar') && json.includes('em 2 equipes') && json.includes('Voluntários e civis: 1'), 'forças contam militares, voluntários e equipes (sem a removida)');
 assert.ok(json.includes('dividido em 2 setores, 1 concluído'), 'buscas contam setores e concluídos');
 // informações novas: natureza, cidade, a pessoa sem o nome, meios e órgãos (só o nome do órgão)
 assert.ok(json.includes('BUSCA TERRESTRE – PESSOA') && json.includes('em Guaraci'), 'natureza e cidade (sem a fazenda)');
@@ -50,7 +50,7 @@ assert.ok(json.includes('PMPR') && json.includes('Polícia Civil') && json.inclu
 // seções novas: como aconteceu, buscas, estratégia, forças e recursos
 ['Como aconteceu', 'Buscas realizadas', 'Meios empregados nas buscas', 'Estratégia e próximos passos', 'Forças envolvidas', 'Recursos empregados'].forEach((t) => assert.ok(json.includes(t), 'seção: ' + t));
 assert.ok(json.includes('Um homem de 70 anos saiu para uma caminhada') && json.includes('Varredura em setores, com cães e drone'), 'textos escritos pelo comando para a imprensa');
-assert.ok(json.includes('Guarda Municipal') && json.includes('Corpo de Bombeiros: 1 militar'), 'forças: Bombeiros e órgãos (inclusive os de um dia)');
+assert.ok(json.includes('Guarda Municipal') && json.includes('Equipe: 1 militar'), 'forças: Bombeiros e órgãos (inclusive os de um dia)');
 assert.ok(json.includes('Busca com aeronave'), 'meios de um dia entram');
 assert.ok(json.includes('ABS BM 13629 3ºBBM - Rolândia') && json.includes('Drone M30 - SARP') && json.includes('ABRESC BM 004'), 'recursos empregados (do IPO e dos dias)');
 assert.ok(!json.includes('Zé Silva') && !json.includes('nota interna'), 'nome de agente e situação interna do dia não vazam');
@@ -58,5 +58,5 @@ assert.ok(!json.includes('Zé Silva') && !json.includes('nota interna'), 'nome d
 assert.ok(json.includes('dias de buscas') || json.includes('dia de buscas'), 'dias de buscas');
 // sem texto do comando: texto padrão com os dados da operação
 const sem = JSON.stringify(RP.montarImprensa(Object.assign({}, d, { operacao: Object.assign({}, d.operacao, { ipo: Object.assign({}, d.operacao.ipo, { imprensa_como: '', imprensa_estrategia: '' }) }) }), {}));
-assert.ok(sem.includes('O Corpo de Bombeiros foi acionado em') && sem.includes('As equipes trabalham em setores') || sem.includes('As buscas foram encerradas'), 'texto padrão quando o comando não escreveu');
+assert.ok(sem.includes('A equipe foi acionada em') && sem.includes('As equipes trabalham em setores') || sem.includes('As buscas foram encerradas'), 'texto padrão quando o comando não escreveu');
 console.log('  OK  imprensa: sem nomes, documentos, fotos, trilhas nem observações; sem linha do tempo; com buscas, estratégia, forças e recursos');

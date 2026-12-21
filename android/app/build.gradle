@@ -63,15 +63,15 @@ android {
   }
 }
 
-// Ícone do aplicativo: o brasão do CBMPR (public/img), copiado para os recursos antes de compilar.
-def pastaBrasao = file("${buildDir}/generated/brasao/res")
-tasks.register('copiarBrasao', Copy) {
-  from file("${rootDir}/../public/img/brasao-cbmpr.png")
-  into file("${pastaBrasao}/mipmap-nodpi")
-  rename { 'ic_brasao.png' }
+// Ícone do aplicativo: o ícone GBS (public/img/icone-gbs.png), copiado para os recursos antes de compilar.
+def pastaIcone = file("${buildDir}/generated/icone/res")
+tasks.register('copiarIcone', Copy) {
+  from file("${rootDir}/../public/img/icone-gbs.png")
+  into file("${pastaIcone}/mipmap-nodpi")
+  rename { 'ic_logo.png' }
 }
-android.sourceSets.main.res.srcDir pastaBrasao
-tasks.matching { (it.name.startsWith('map') || it.name.startsWith('merge') || it.name.startsWith('generate')) && it.name.endsWith('Resources') || it.name.endsWith('SourceSetPaths') }.configureEach { dependsOn 'copiarBrasao' }
+android.sourceSets.main.res.srcDir pastaIcone
+tasks.matching { (it.name.startsWith('map') || it.name.startsWith('merge') || it.name.startsWith('generate')) && it.name.endsWith('Resources') || it.name.endsWith('SourceSetPaths') }.configureEach { dependsOn 'copiarIcone' }
 
 dependencies {
   implementation 'androidx.core:core:1.13.1'

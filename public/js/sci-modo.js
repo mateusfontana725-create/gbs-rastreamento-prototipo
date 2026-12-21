@@ -14,7 +14,7 @@
   var C = window.Comunicacao, UI = window.UI, D = window.SciDados;
   if (!C || !UI || !D) return;
   var el = UI.el, P = D.PENDENTE;
-  var INSTITUICOES = ['CBMPR', 'Defesa Civil', 'PMPR', 'SAMU', 'Polícia Civil', 'Guarda Municipal', 'Prefeitura'];
+  var INSTITUICOES = ['Bombeiros', 'Defesa Civil', 'Polícia Militar', 'SAMU', 'Polícia Civil', 'Guarda Municipal', 'Prefeitura'];
   var CORES_FASE = { plotada: 'azul', remocao: 'ambar', acv: 'laranja', entregue: 'verde' };
   var CAT_DIARIO = { operacao: ['COMANDO', 'azul'], setor: ['SETOR', 'azul'], deslocamento: ['EQUIPE', 'ambar'], chegada: ['EQUIPE', 'ambar'], encontro: ['VÍTIMA', 'verde'],
     alerta: ['ALERTA', 'laranja'], pessoa: ['PESSOA', 'cinza'], observacao: ['REGISTRO', 'cinza'], documento: ['DOCUMENTO', 'cinza'] };
@@ -970,7 +970,7 @@
     var nome = el('input', { classe: 'campo', id: 'rec2-nome', maxlength: '80', value: x.nome, placeholder: 'Ex.: Motosserra, Ambulância SAMU 02, Caminhão guincho' });
     var cat = el('select', { classe: 'campo', id: 'rec2-cat' }, Object.keys(CAT_RECURSO).map(function (k) { return el('option', { value: k, selected: k === x.categoria ? true : null, texto: CAT_RECURSO[k][0] + ' ' + CAT_RECURSO[k][1] }); }));
     var qtd = el('input', { classe: 'campo', id: 'rec2-qtd', type: 'number', min: '1', max: '9999', step: '1', inputmode: 'numeric', value: String(x.quantidade || 1) });
-    var inst = el('input', { classe: 'campo', id: 'rec2-inst', maxlength: '60', value: x.instituicao || '', placeholder: 'Ex.: CBMPR, SAMU, Prefeitura', list: 'rec2-inst-lista' });
+    var inst = el('input', { classe: 'campo', id: 'rec2-inst', maxlength: '60', value: x.instituicao || '', placeholder: 'Ex.: Bombeiros, SAMU, Prefeitura', list: 'rec2-inst-lista' });
     var sit = novo ? el('select', { classe: 'campo', id: 'rec2-sit' }, [['disponivel', 'Já está aqui (disponível na Área de Espera)'], ['a_caminho', 'A caminho (solicitado, ainda não chegou)']].map(function (k) { return el('option', { value: k[0], texto: k[1] }); })) : null;
     var obs = el('textarea', { classe: 'campo', id: 'rec2-obs', rows: '2', maxlength: '500' });
     obs.value = x.observacao || '';
@@ -1279,7 +1279,7 @@
     est.wizard = {
       passo: 0,
       modalidade: cmd.modalidade || 'unico',
-      instituicoes: (cmd.instituicoes && cmd.instituicoes.length ? cmd.instituicoes : ['CBMPR']).slice(),
+      instituicoes: (cmd.instituicoes && cmd.instituicoes.length ? cmd.instituicoes : ['Bombeiros']).slice(),
       pc_ponto_id: cmd.pc_ponto_id || (bases[0] ? bases[0].id : ''), pc_texto: cmd.pc_texto || (bases[0] ? bases[0].titulo : ''),
       base_ponto_id: cmd.base_ponto_id || '', base_texto: cmd.base_texto || '',
       canal_comando: cmd.canal_comando || '', canal_tatico: cmd.canal_tatico || '',

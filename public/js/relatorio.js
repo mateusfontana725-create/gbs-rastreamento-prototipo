@@ -291,7 +291,7 @@
       UI.el('label', { classe: 'rotulo', for: 'obs-procedimento', texto: 'Procedimento' }), procedimento]);
     escolha.addEventListener('change', function () { grupoProc.hidden = escolha.value !== 'procedimento'; });
     var dicas = { observacao: 'O que aconteceu, quem estava envolvido, decisões tomadas…', procedimento: 'Onde e como foi feito, equipe, ponto de início…',
-      recurso: 'Ex.: ABS 0015/3º BBM — 2 militares em solo', desdobramento: 'O que foi feito e o que se apurou neste dia da operação' };
+      recurso: 'Ex.: viatura de resgate — 2 militares em solo', desdobramento: 'O que foi feito e o que se apurou neste dia da operação' };
     var texto = UI.el('textarea', { classe: 'campo', id: 'obs-texto', rows: '5', maxlength: '4000', placeholder: dicas[tipo] });
     texto.value = e ? e.detalhe : '';
     escolha.addEventListener('change', function () { texto.placeholder = dicas[escolha.value] || dicas.observacao; });
@@ -620,10 +620,12 @@
   var BASE_IMG = (function () {
     try { return new URL('../img/', document.currentScript.src).href; } catch (e) { return 'img/'; }
   })();
-  // Logo do Corpo de Bombeiros para o cabeçalho do relatório (data URL). Sem ela, o PDF sai com o texto.
+  // Logo para o cabeçalho do relatório (data URL). Sem logo por enquanto (LOGO_RELATORIO vazio): o PDF sai com o texto.
+  var LOGO_RELATORIO = '';
   async function carregarLogo() {
+    if (!LOGO_RELATORIO) return null;
     try {
-      var r = await fetch(BASE_IMG + 'logo-cbmpr.png');
+      var r = await fetch(BASE_IMG + LOGO_RELATORIO);
       if (!r.ok) return null;
       var blob = await r.blob();
       return await new Promise(function (resolve) {
@@ -1309,7 +1311,7 @@
     return r;
   }
 
-  // Relatório IPO (curto): o IPO de cada dia no modelo do CBMPR + militares (graduação e QRA), setores varridos, trilhas e
+  // Relatório IPO (curto): o IPO de cada dia no modelo do informe + militares (graduação e QRA), setores varridos, trilhas e
   // pontos do dia. Só baixa (o IPO se preenche e se corrige ao longo do dia; o texto do WhatsApp sai do IPO (Diário)).
   // extra: como no IPO geral ({ secoes, edicoes, observacoes, base, previa })
   async function gerarIpoRelatorio(op, ini, fim, modo, passo, mapas, extra) {
@@ -1558,14 +1560,14 @@
   var TIPO_ROTULO = { ipogeral: 'IPO geral', ipo: 'IPO diário', diario: 'Diário', passagem: 'Passagem', comando: 'Comando', resumido: 'Final', final: 'Final detalhado', imprensa: 'Imprensa' };
   var TITULO_TIPO = { ipogeral: 'IPO geral', ipo: 'IPO diário', diario: 'Relatórios diários guardados', passagem: 'Relatórios de passagem de comando', comando: 'Relatórios de comando', resumido: 'Relatórios finais', final: 'Relatórios finais detalhados', imprensa: 'Relatórios para imprensa' };
   var DICA_TIPO = {
-    ipogeral: 'O IPO da operação inteira, no modelo do CBMPR e curto, sem separar por dia: o informe completo (local, vítima, procedimentos, recursos empregados, efetivo, desdobramentos, órgãos), o mapa da operação, os participantes (todos, com a hora em que entraram), as trilhas, os pontos de interesse e as fotos. Opcional: um mapa de cada trilha e o mapa dos pontos. Só baixa.',
-    ipo: 'O IPO no modelo do CBMPR, curto: o informe do dia (local, vítima, procedimentos, recursos, efetivo, desdobramentos, órgãos de apoio e situação) e, embaixo, os militares (só graduação e QRA), os setores varridos, as trilhas feitas (com o mapa) e os pontos de interesse do dia. De um dia, de um período ou de tudo até o momento.',
+    ipogeral: 'O IPO da operação inteira, curto, sem separar por dia: o informe completo (local, vítima, procedimentos, recursos empregados, efetivo, desdobramentos, órgãos), o mapa da operação, os participantes (todos, com a hora em que entraram), as trilhas, os pontos de interesse e as fotos. Opcional: um mapa de cada trilha e o mapa dos pontos. Só baixa.',
+    ipo: 'O IPO curto: o informe do dia (local, vítima, procedimentos, recursos, efetivo, desdobramentos, órgãos de apoio e situação) e, embaixo, os militares (só graduação e QRA), os setores varridos, as trilhas feitas (com o mapa) e os pontos de interesse do dia. De um dia, de um período ou de tudo até o momento.',
     diario: 'O relatório diário, detalhado: de um dia, de um período (de… até…) ou de tudo até o momento, separado dia a dia. Cada dia traz o IPO do dia, as pessoas em campo com horários e quilômetros, o mapa com as trilhas do dia, os setores trabalhados, os encontros, o diário completo e os pontos daquele dia. O de um dia já terminado fica guardado.',
     passagem: 'O documento do briefing entregue em cada passagem: quem passou, quem recebeu e a situação naquele momento.',
     comando: 'Escolha o comando (o que aconteceu sob um comandante, do início dele até a passagem, com o briefing entregue) ou "Todos os comandos" (a operação inteira, com cada comandante e período). O de um comando encerrado fica guardado. Todos trazem o IPO.',
     resumido: 'O relatório final da operação, direto ao ponto: situação e desfecho, números, mapa geral (setores, trilhas das pessoas e fotos, na área da operação), setores, pessoas, algumas fotos e o IPO completo.',
     final: 'Tudo da operação em detalhe: IPO, pessoas, setores um a um (com mapa), pontos, diário completo, desfecho e todas as fotos. Só o administrador pode excluir.',
-    imprensa: 'Versão para divulgação: resumo, como aconteceu, buscas realizadas e meios, estratégia e próximos passos, forças envolvidas (Bombeiros, voluntários e órgãos de apoio) e recursos empregados, com os números do esforço. O texto de "como aconteceu" e de "estratégia" você escreve no IPO (Dados da ocorrência › Para a imprensa); em branco, sai um texto padrão. Sem nomes, documentos, fotos, trilhas ou posições.',
+    imprensa: 'Versão para divulgação: resumo, como aconteceu, buscas realizadas e meios, estratégia e próximos passos, forças envolvidas (equipe, voluntários e órgãos de apoio) e recursos empregados, com os números do esforço. O texto de "como aconteceu" e de "estratégia" você escreve no IPO (Dados da ocorrência › Para a imprensa); em branco, sai um texto padrão. Sem nomes, documentos, fotos, trilhas ou posições.',
   };
   function rotuloDesfecho(chave) {
     var r = RESULTADOS.filter(function (x) { return x[0] === chave; })[0];

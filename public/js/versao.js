@@ -9,10 +9,13 @@
 (function (raiz) {
   'use strict';
 
-  var NUMERO = '1.24.1';
-  var DATA = '2026-12-21';
+  var NUMERO = '1.25.0';
+  var DATA = '2026-12-26';
   // Mais recente primeiro. Textos curtos, para quem usa (não para quem programa).
   var NOVIDADES = [
+    { versao: '1.25.0', data: '2026-12-26', itens: [
+      'Nova operação › "Colar texto do caso": cole o relato (do WhatsApp, de uma mensagem, de onde for) e o formulário se preenche sozinho, com nome da operação, natureza, endereço, solicitante, descrição e a ficha da pessoa desaparecida (nome, idade, roupas, características). Os campos preenchidos ficam marcados em amarelo; você confere e toca em "Criar operação". Funciona em qualquer navegador, inclusive no celular, mesmo onde o preenchimento por voz não aparece.',
+    ] },
     { versao: '1.24.1', data: '2026-12-21', itens: [
       'Cores mais fáceis de enxergar: fundo grafite neutro, texto mais claro, bordas visíveis e o destaque volta a ser âmbar. Rótulos pequenos ficaram maiores e mais fortes (botões da barra do mapa, do cabeçalho e da coluna de participantes). O tema claro ficou branco, com texto escuro e mais contraste.',
     ] },

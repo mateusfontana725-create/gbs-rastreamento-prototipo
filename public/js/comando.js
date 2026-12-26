@@ -1100,8 +1100,9 @@
       ]),
       campos.elemento,
     ]);
-    // Preencher por voz (só aparece se o navegador tem reconhecimento de voz): a IA preenche, a pessoa confere e cria.
-    var voz = window.VozOperacao && window.VozOperacao.suportado() ? window.VozOperacao.montar({
+    // Colar texto do caso / Preencher por voz (o microfone só aparece se o navegador tem reconhecimento de voz):
+    // a IA preenche, a pessoa confere e cria.
+    var voz = window.VozOperacao ? window.VozOperacao.montar({
       naturezas: window.Ipo ? window.Ipo.NATUREZAS : [],
       aoPreencher: function (cp) {
         var n = 0;

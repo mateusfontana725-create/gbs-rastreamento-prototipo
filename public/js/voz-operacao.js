@@ -5,7 +5,8 @@
  *   campos para conferir; a operação só é criada quando a pessoa clica em "Criar operação". A IA não cria nada.
  *   "Colar texto do caso" (1.25.0): o mesmo caminho sem microfone, para o relato copiado do WhatsApp ou de outro lugar
  *   (tenta ler a área de transferência; se o navegador não deixar, a pessoa cola no quadro). Aparece em qualquer navegador.
- *   Sem reconhecimento de voz (ex.: Firefox), só o botão do microfone some.
+ *   Texto no MODELO ("Campo: valor", botão "Modelo de texto", 1.25.1): lido no próprio aparelho por TextoCaso, SEM IA;
+ *   só texto livre vai para a IA. Sem reconhecimento de voz (ex.: Firefox), só o botão do microfone some.
  *   API: window.VozOperacao = { suportado(), montar({ naturezas, aoPreencher(campos) → nº de campos }) → elemento }.
  * ===================================================================== */
 (function (raiz) {
@@ -43,12 +44,13 @@
     var rec = null, ouvindo = false, finalTxt = '', erroVoz = false;
     var btnFalar = suportado() ? el('button', { classe: 'btn btn-pequeno voz-btn', type: 'button', id: 'voz-falar', 'aria-pressed': 'false', texto: '🎤 Preencher por voz' }) : null;
     var btnColar = el('button', { classe: 'btn btn-pequeno voz-btn', type: 'button', id: 'voz-colar', texto: '📋 Colar texto do caso' });
-    var texto = el('textarea', { classe: 'campo voz-texto', id: 'voz-texto', rows: '5', maxlength: '3000', 'aria-label': 'Relato do caso', placeholder: 'Cole ou escreva o relato: local, natureza, quem acionou, quem está desaparecido (nome, idade, roupas, características)… Depois toque em "Preencher o formulário".' });
+    var btnModelo = el('button', { classe: 'btn btn-pequeno voz-btn', type: 'button', id: 'voz-modelo', texto: '📄 Modelo de texto' });
+    var texto = el('textarea', { classe: 'campo voz-texto', id: 'voz-texto', rows: '5', maxlength: '3000', 'aria-label': 'Relato do caso', placeholder: 'Cole o texto no modelo (um campo por linha, ex.: "Vítima: Nome", "Idade: 30") ou escreva o relato. Depois toque em "Preencher o formulário".' });
     var estado = el('p', { classe: 'voz-estado muted', role: 'status', 'aria-live': 'polite' });
     var btnPreencher = el('button', { classe: 'btn btn-pequeno btn-escuro', type: 'button', id: 'voz-preencher', texto: 'Preencher o formulário' });
     var painel = el('div', { classe: 'voz-painel', hidden: true }, [texto, el('div', { classe: 'voz-acoes' }, [btnPreencher]), estado]);
     var caixa = el('div', { classe: 'voz-caixa' }, [
-      el('div', { classe: 'voz-topo' }, [btnColar, btnFalar, el('small', { classe: 'muted', texto: 'A IA só preenche; você confere e cria.' })].filter(Boolean)),
+      el('div', { classe: 'voz-topo' }, [btnColar, btnModelo, btnFalar, el('small', { classe: 'muted', texto: 'Só preenche; você confere e cria.' })].filter(Boolean)),
       painel,
     ]);
 
@@ -95,23 +97,46 @@
         setTimeout(function () { if (ouvindo && /^Ouvindo/.test(estado.textContent)) estado.textContent = 'Ouvindo…'; }, 6000);
       } catch (e) { estado.textContent = 'Não foi possível ligar o microfone: ' + (e.message || e); }
     }
+    function mostrarResultado(n, faltando, semIa) {
+      // conta os campos marcados no formulário (a ficha da vítima tem vários)
+      var form = caixa.closest ? caixa.closest('form') : null;
+      var marcados = form ? form.querySelectorAll('.campo-preenchido-ia').length : 0;
+      if (n && marcados > n) n = marcados;
+      var falt = (faltando || []).map(function (k) { return NOMES[k] || k; });
+      estado.textContent = n
+        ? 'Preenchi ' + n + (n > 1 ? ' campos' : ' campo') + (semIa ? ' pelo modelo' : '') + ' (marcados em amarelo). Confira tudo e toque em "Criar operação".' + (falt.length ? ' Não estavam no texto: ' + falt.join(', ') + '.' : '')
+        : 'Não consegui tirar dados do texto. Use o modelo (botão "Modelo de texto") ou preencha à mão.';
+    }
+    function aplicar(campos) {
+      try { return opcoes.aoPreencher ? opcoes.aoPreencher(campos || {}) : 0; } catch (e) { return 0; }
+    }
     async function enviar() {
       var t = texto.value.trim();
       if (!t) { estado.textContent = 'Nada para preencher: cole, fale ou digite o relato.'; texto.focus(); return; }
-      btnPreencher.disabled = btnColar.disabled = true;
+      // 1) texto no modelo ("Campo: valor"): lido aqui mesmo, sem IA e sem internet
+      var local = raiz.TextoCaso ? raiz.TextoCaso.interpretar(t, opcoes.naturezas) : null;
+      if (local && local.reconhecidos >= 2) { mostrarResultado(aplicar(local.campos), local.faltando, true); return; }
+      // 2) texto livre: a IA
+      btnPreencher.disabled = btnColar.disabled = btnModelo.disabled = true;
       if (btnFalar) btnFalar.disabled = true;
       estado.textContent = 'A IA está lendo o relato…';
       var r = await extrair(t, opcoes.naturezas, function (m) { estado.textContent = m; });
-      btnPreencher.disabled = btnColar.disabled = false;
+      btnPreencher.disabled = btnColar.disabled = btnModelo.disabled = false;
       if (btnFalar) btnFalar.disabled = false;
-      if (!r.ok) { estado.textContent = r.mensagem; return; }
-      var campos = (r.dados && r.dados.campos) || {};
-      var n = 0;
-      try { n = opcoes.aoPreencher ? opcoes.aoPreencher(campos) : 0; } catch (e) { n = 0; }
-      var falt = (r.dados.faltando || []).map(function (k) { return NOMES[k] || k; });
-      estado.textContent = n
-        ? 'Preenchi ' + n + (n > 1 ? ' campos' : ' campo') + ' (marcados em amarelo). Confira tudo e clique em "Criar operação".' + (falt.length ? ' Não estavam no relato: ' + falt.join(', ') + '.' : '')
-        : 'Não consegui tirar dados do relato. Corrija o texto e toque em "Preencher o formulário", ou preencha à mão.';
+      if (!r.ok) { estado.textContent = r.mensagem + ' Sem a IA, escreva no modelo: toque em "Modelo de texto".'; return; }
+      mostrarResultado(aplicar((r.dados && r.dados.campos) || {}), r.dados.faltando, false);
+    }
+    // Modelo: põe no quadro (para escrever ali) e copia (para preencher no WhatsApp/bloco de notas e colar depois)
+    async function modelo() {
+      parar();
+      painel.hidden = false;
+      var m = raiz.TextoCaso ? raiz.TextoCaso.MODELO : '';
+      if (!texto.value.trim()) texto.value = m;
+      var copiou = false;
+      try { if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(m); copiou = true; } } catch (e) { copiou = false; }
+      estado.textContent = (copiou ? 'Modelo copiado. ' : '') + 'Escreva depois dos dois-pontos (um campo por linha; deixe vazio o que não souber). Para mais de uma pessoa, repita a partir de "Vítima:". Depois toque em "Preencher o formulário".';
+      texto.focus();
+      try { var i = texto.value.indexOf(': '); if (i !== -1) texto.setSelectionRange(i + 2, i + 2); } catch (e) { /* sem cursor */ }
     }
     // Colar: abre o quadro e tenta ler a área de transferência; com texto, já preenche. Sem permissão, a pessoa cola.
     async function colar() {
@@ -128,6 +153,7 @@
       }
     }
     btnColar.addEventListener('click', colar);
+    btnModelo.addEventListener('click', modelo);
     if (btnFalar) btnFalar.addEventListener('click', function () { if (ouvindo) parar(); else ouvir(); });
     btnPreencher.addEventListener('click', function () { parar(); enviar(); });
     caixa.pararDeOuvir = parar;
